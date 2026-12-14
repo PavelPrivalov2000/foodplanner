@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+node_modules/
+_site/
+.cache/
+app/data/photos/inbox/
+# База цен Шопоклика не хранится в публичном репозитории, пока условия использования не подтверждены.
+app/data/prices.json
+app/data/prices.prev.json
+app/data/prices-meta.json
+app/data/update-report.md
+*.env
+.env*

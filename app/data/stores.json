@@ -1,0 +1,113 @@
+{
+ "version": 1,
+ "about": "Справочник магазинов. Для Ленты, Дикси, Магнита и Перекрёстка показан знак из логотипа (Wikimedia Commons, лицензия в logoCredit); для остальных сетей свободного логотипа не нашлось — показана стилизованная буква в фирменных цветах (не логотип). Свой логотип: файл в data/stores/ и путь в поле logo. Активны только сети, для которых в базе цен есть товары. Товарные знаки принадлежат их владельцам и используются только для обозначения сети.",
+ "stores": [
+  {
+   "name": "Лента",
+   "mark": "Л",
+   "color": "#ffd200",
+   "bg": "#123d9c",
+   "logo": "data/stores/lenta.png",
+   "logoBg": "#123d9c",
+   "logoCredit": {
+    "title": "File:New logo of Lenta.svg",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:New_logo_of_Lenta.svg",
+    "source": "Wikimedia Commons",
+    "note": "из логотипа вырезан знак, 128×128 px"
+   }
+  },
+  {
+   "name": "Пятёрочка",
+   "mark": "5",
+   "color": "#ffffff",
+   "bg": "#e2231a",
+   "accent": "#21a038",
+   "logo": null
+  },
+  {
+   "name": "Дикси",
+   "mark": "Д",
+   "color": "#ffffff",
+   "bg": "#f07d00",
+   "logo": "data/stores/diksi.png",
+   "logoCredit": {
+    "title": "File:Diksi logo (rebranded).svg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Diksi_logo_(rebranded).svg",
+    "source": "Wikimedia Commons",
+    "note": "из логотипа вырезан знак, 128×128 px"
+   }
+  },
+  {
+   "name": "Магнит",
+   "mark": "М",
+   "color": "#ffffff",
+   "bg": "#d6001c",
+   "logo": "data/stores/magnit.png",
+   "logoCredit": {
+    "title": "File:Magnit logo.svg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Magnit_logo.svg",
+    "source": "Wikimedia Commons",
+    "note": "из логотипа вырезан знак, 128×128 px"
+   }
+  },
+  {
+   "name": "Перекрёсток",
+   "mark": "П",
+   "color": "#ffffff",
+   "bg": "#0e7a3c",
+   "logo": "data/stores/perekrestok.png",
+   "logoBg": "#f1f1f1",
+   "logoCredit": {
+    "title": "File:Perekrestok-logo.png",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Perekrestok-logo.png",
+    "source": "Wikimedia Commons",
+    "note": "из логотипа вырезан знак, 128×128 px"
+   }
+  },
+  {
+   "name": "Окей",
+   "mark": "О",
+   "color": "#ffffff",
+   "bg": "#c8102e",
+   "accent": "#ffd100",
+   "logo": null
+  },
+  {
+   "name": "Ашан",
+   "mark": "А",
+   "color": "#ffffff",
+   "bg": "#e3001b",
+   "accent": "#00a54f",
+   "logo": null
+  },
+  {
+   "name": "Верный",
+   "mark": "В",
+   "color": "#ffffff",
+   "bg": "#4f9d2d",
+   "logo": null
+  },
+  {
+   "name": "Метро",
+   "mark": "M",
+   "color": "#ffe600",
+   "bg": "#002d72",
+   "logo": null
+  },
+  {
+   "name": "Самокат",
+   "mark": "С",
+   "color": "#ffffff",
+   "bg": "#ff335f",
+   "logo": null
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "about": "Список файлов базы рецептов. Чтобы добавить блюда, положите новый JSON-файл (массив рецептов) в эту папку и впишите его имя сюда — код приложения менять не нужно. Проверка базы: node tools/validate_recipes.mjs",
+ "files": [
+  "01_breakfast_eggs_cottage.json",
+  "02_soups.json",
+  "03_meat_chicken.json",
+  "04_fish_sides_pasta.json",
+  "05_salads_snacks.json",
+  "06_breakfasts_more.json",
+  "07_soups_more.json",
+  "08_meat_chicken_more.json",
+  "09_fish_sides_veg_potato.json",
+  "10_pasta_salads_snacks.json"
+ ]
+}

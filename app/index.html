@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Меню дома — рацион и покупки</title>
+  <meta name="description" content="Меню на неделю под ваш бюджет и список покупок по ценам магазинов Санкт-Петербурга.">
+  <meta name="theme-color" content="#fff7ef">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Меню дома">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="splash"><div class="dot"></div>Загружаем рецепты и цены…</div>
+  <main id="view" aria-live="polite"></main>
+  <nav id="tabbar" aria-label="Основная навигация"></nav>
+  <div id="sheet"></div>
+  <div id="toasts" role="status"></div>
+  <noscript><p style="padding:24px">Для работы приложения нужен JavaScript.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

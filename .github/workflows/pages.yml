@@ -1,0 +1,55 @@
+# Публикация приложения на GitHub Pages (бесплатно для публичного репозитория).
+# Собирает в _site только файлы, нужные приложению, проверяет пути, манифест и офлайн-кэш и публикует.
+name: Публикация приложения
+on:
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/pages.yml"]
+  workflow_dispatch: {}
+  workflow_call: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Собрать сайт
+        run: |
+          mkdir -p _site
+          cd app
+          cp -r index.html manifest.webmanifest sw.js css js icons ../_site/
+          mkdir -p ../_site/data/photos
+          cp -r data/ingredients.json data/stores.json data/recipes data/stores ../_site/data/
+          cp data/photos/manifest.json ../_site/data/photos/
+          for f in full thumb; do if [ -d "data/photos/$f" ]; then cp -r "data/photos/$f" ../_site/data/photos/; fi; done
+          # База цен публикуется, только если она есть в репозитории (то есть публикация разрешена).
+          for f in prices.json prices-meta.json; do if [ -f "data/$f" ]; then cp "data/$f" ../_site/data/; fi; done
+          # Номер сборки в service worker — чтобы телефоны получили обновление.
+          sed -i "s/const VERSION = '\(fp-[0-9.]*\)';/const VERSION = '\1+${GITHUB_SHA::7}';/" ../_site/sw.js
+          touch ../_site/.nojekyll
+      - name: Проверить сайт (пути, манифест, иконки, офлайн-кэш, лишние файлы)
+        run: node app/tools/check_site.mjs _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

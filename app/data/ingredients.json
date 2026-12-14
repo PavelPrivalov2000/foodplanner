@@ -1,0 +1,1952 @@
+{
+ "version": 2,
+ "about": "Нормализованный справочник ингредиентов FoodPlanner. qty в рецептах указывается в unit (g — граммы, ml — миллилитры, pcs — штуки). productKey связывает ингредиент с товарами в базе цен; null — цен нет. Пищевая ценность на 100 г (для pcs — на 100 г съедобной части, вес штуки в gramsPerUnit). Значения ориентировочные, по справочным таблицам химического состава продуктов. Этап 3: fib — клетчатка, г/100 г; cls — класс продукта для разнообразия рациона (источник белка, гарнир, овощи, фрукты); common — базовый продукт многих блюд (лук, морковь, масло), его повторение в течение дня не считается однообразием.",
+ "groups": [
+  "Мясо и птица",
+  "Рыба",
+  "Молочные продукты и яйца",
+  "Крупы и макароны",
+  "Овощи и зелень",
+  "Фрукты",
+  "Консервы и соусы",
+  "Бакалея и специи",
+  "Хлеб",
+  "Заморозка"
+ ],
+ "ingredients": [
+  {
+   "id": "chicken_fillet",
+   "name": "Куриное филе",
+   "unit": "g",
+   "productKey": "chicken_fillet",
+   "group": "Мясо и птица",
+   "kcal": 113,
+   "p": 23.6,
+   "f": 1.9,
+   "c": 0.4,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "note": "Грудка без кожи и кости. Не равно бёдрам и фаршу",
+   "fib": 0,
+   "cls": "chicken",
+   "common": false
+  },
+  {
+   "id": "chicken_thighs",
+   "name": "Куриные бёдра",
+   "unit": "g",
+   "productKey": "chicken_thighs",
+   "group": "Мясо и птица",
+   "kcal": 185,
+   "p": 16.8,
+   "f": 13,
+   "c": 0,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "note": "Жирнее филе, готовятся дольше",
+   "fib": 0,
+   "cls": "chicken",
+   "common": false
+  },
+  {
+   "id": "chicken_drumsticks",
+   "name": "Куриные голени",
+   "unit": "g",
+   "productKey": "chicken_drumsticks",
+   "group": "Мясо и птица",
+   "kcal": 158,
+   "p": 18,
+   "f": 9.5,
+   "c": 0,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "fib": 0,
+   "cls": "chicken",
+   "common": false
+  },
+  {
+   "id": "minced_pork_beef",
+   "name": "Фарш свино-говяжий",
+   "unit": "g",
+   "productKey": "minced_pork",
+   "group": "Мясо и птица",
+   "kcal": 263,
+   "p": 17,
+   "f": 22,
+   "c": 0,
+   "tags": [
+    "meat",
+    "pork",
+    "beef"
+   ],
+   "note": "Подходит и свиной фарш. Не путать с куриным",
+   "fib": 0,
+   "cls": "pork",
+   "common": false
+  },
+  {
+   "id": "minced_beef",
+   "name": "Фарш говяжий",
+   "unit": "g",
+   "productKey": "minced_beef",
+   "group": "Мясо и птица",
+   "kcal": 254,
+   "p": 17,
+   "f": 20,
+   "c": 0,
+   "tags": [
+    "meat",
+    "beef"
+   ],
+   "fib": 0,
+   "cls": "beef",
+   "common": false
+  },
+  {
+   "id": "pork",
+   "name": "Свинина (лопатка, шейка)",
+   "unit": "g",
+   "productKey": "pork",
+   "group": "Мясо и птица",
+   "kcal": 260,
+   "p": 16,
+   "f": 22,
+   "c": 0,
+   "tags": [
+    "meat",
+    "pork"
+   ],
+   "fib": 0,
+   "cls": "pork",
+   "common": false
+  },
+  {
+   "id": "beef",
+   "name": "Говядина (мякоть)",
+   "unit": "g",
+   "productKey": "beef",
+   "group": "Мясо и птица",
+   "kcal": 187,
+   "p": 18.9,
+   "f": 12.4,
+   "c": 0,
+   "tags": [
+    "meat",
+    "beef"
+   ],
+   "fib": 0,
+   "cls": "beef",
+   "common": false
+  },
+  {
+   "id": "sausages",
+   "name": "Сосиски",
+   "unit": "g",
+   "productKey": "sausages",
+   "group": "Мясо и птица",
+   "kcal": 260,
+   "p": 11,
+   "f": 23,
+   "c": 1.6,
+   "tags": [
+    "meat",
+    "pork",
+    "processed"
+   ],
+   "fib": 0,
+   "cls": "processed",
+   "common": false
+  },
+  {
+   "id": "pelmeni",
+   "name": "Пельмени замороженные",
+   "unit": "g",
+   "productKey": "pelmeni",
+   "group": "Заморозка",
+   "kcal": 275,
+   "p": 12,
+   "f": 12,
+   "c": 29,
+   "tags": [
+    "meat",
+    "gluten"
+   ],
+   "fib": 1,
+   "cls": "semi",
+   "common": false
+  },
+  {
+   "id": "white_fish_fillet",
+   "name": "Филе белой рыбы (минтай, хек)",
+   "unit": "g",
+   "productKey": "white_fish_fillet",
+   "group": "Рыба",
+   "kcal": 72,
+   "p": 15.9,
+   "f": 0.9,
+   "c": 0,
+   "tags": [
+    "fish"
+   ],
+   "fib": 0,
+   "cls": "fish",
+   "common": false
+  },
+  {
+   "id": "canned_fish",
+   "name": "Рыбные консервы (горбуша, сайра)",
+   "unit": "g",
+   "productKey": "canned_fish",
+   "group": "Рыба",
+   "kcal": 136,
+   "p": 20.9,
+   "f": 5.9,
+   "c": 0,
+   "tags": [
+    "fish"
+   ],
+   "fib": 0,
+   "cls": "canned_fish",
+   "common": false
+  },
+  {
+   "id": "milk",
+   "name": "Молоко 2,5%",
+   "unit": "ml",
+   "productKey": "milk",
+   "group": "Молочные продукты и яйца",
+   "kcal": 52,
+   "p": 2.8,
+   "f": 2.5,
+   "c": 4.7,
+   "tags": [
+    "dairy"
+   ],
+   "fib": 0,
+   "cls": "dairy",
+   "common": false
+  },
+  {
+   "id": "kefir",
+   "name": "Кефир",
+   "unit": "ml",
+   "productKey": "kefir",
+   "group": "Молочные продукты и яйца",
+   "kcal": 53,
+   "p": 2.9,
+   "f": 2.5,
+   "c": 4,
+   "tags": [
+    "dairy"
+   ],
+   "fib": 0,
+   "cls": "dairy",
+   "common": false
+  },
+  {
+   "id": "cottage_cheese",
+   "name": "Творог 5%",
+   "unit": "g",
+   "productKey": "cottage_cheese",
+   "group": "Молочные продукты и яйца",
+   "kcal": 121,
+   "p": 17.2,
+   "f": 5,
+   "c": 1.8,
+   "tags": [
+    "dairy"
+   ],
+   "note": "Не творожная масса и не сырок",
+   "fib": 0,
+   "cls": "cottage",
+   "common": false
+  },
+  {
+   "id": "sour_cream",
+   "name": "Сметана 15%",
+   "unit": "g",
+   "productKey": "sour_cream",
+   "group": "Молочные продукты и яйца",
+   "kcal": 158,
+   "p": 2.6,
+   "f": 15,
+   "c": 3,
+   "tags": [
+    "dairy"
+   ],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "cream",
+   "name": "Сливки 10–20%",
+   "unit": "ml",
+   "productKey": "cream",
+   "group": "Молочные продукты и яйца",
+   "kcal": 160,
+   "p": 2.8,
+   "f": 15,
+   "c": 3.9,
+   "tags": [
+    "dairy"
+   ],
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "butter",
+   "name": "Масло сливочное 72,5–82,5%",
+   "unit": "g",
+   "productKey": "butter",
+   "group": "Молочные продукты и яйца",
+   "kcal": 748,
+   "p": 0.5,
+   "f": 82.5,
+   "c": 0.8,
+   "tags": [
+    "dairy"
+   ],
+   "note": "Не спред и не маргарин",
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "hard_cheese",
+   "name": "Сыр полутвёрдый",
+   "unit": "g",
+   "productKey": "hard_cheese",
+   "group": "Молочные продукты и яйца",
+   "kcal": 350,
+   "p": 24,
+   "f": 27,
+   "c": 0,
+   "tags": [
+    "dairy"
+   ],
+   "fib": 0,
+   "cls": "cheese",
+   "common": false
+  },
+  {
+   "id": "eggs",
+   "name": "Яйца куриные",
+   "unit": "pcs",
+   "gramsPerUnit": 55,
+   "productKey": "eggs",
+   "group": "Молочные продукты и яйца",
+   "kcal": 157,
+   "p": 12.7,
+   "f": 11.5,
+   "c": 0.7,
+   "tags": [
+    "egg"
+   ],
+   "fib": 0,
+   "cls": "egg",
+   "common": false,
+   "fractionHint": "Дробное количество: взбейте целое яйцо и отмерьте нужную часть (половина яйца ≈ 1,5 ст. л. взбитой массы); остаток добавьте в омлет или выпечку."
+  },
+  {
+   "id": "buckwheat",
+   "name": "Гречка",
+   "unit": "g",
+   "productKey": "buckwheat",
+   "group": "Крупы и макароны",
+   "kcal": 313,
+   "p": 12.6,
+   "f": 3.3,
+   "c": 62.1,
+   "tags": [],
+   "fib": 11.3,
+   "cls": "buckwheat",
+   "common": false
+  },
+  {
+   "id": "rice",
+   "name": "Рис",
+   "unit": "g",
+   "productKey": "rice",
+   "group": "Крупы и макароны",
+   "kcal": 344,
+   "p": 6.7,
+   "f": 0.7,
+   "c": 78.9,
+   "tags": [],
+   "fib": 1.3,
+   "cls": "rice",
+   "common": false
+  },
+  {
+   "id": "millet",
+   "name": "Пшено",
+   "unit": "g",
+   "productKey": "millet",
+   "group": "Крупы и макароны",
+   "kcal": 342,
+   "p": 11.5,
+   "f": 3.3,
+   "c": 66.5,
+   "tags": [],
+   "fib": 3.6,
+   "cls": "millet",
+   "common": false
+  },
+  {
+   "id": "semolina",
+   "name": "Манная крупа",
+   "unit": "g",
+   "productKey": "semolina",
+   "group": "Крупы и макароны",
+   "kcal": 333,
+   "p": 10.3,
+   "f": 1,
+   "c": 70.6,
+   "tags": [
+    "gluten"
+   ],
+   "fib": 3.6,
+   "cls": "semolina",
+   "common": false
+  },
+  {
+   "id": "oats",
+   "name": "Овсяные хлопья",
+   "unit": "g",
+   "productKey": "oats",
+   "group": "Крупы и макароны",
+   "kcal": 352,
+   "p": 12.3,
+   "f": 6.2,
+   "c": 61.8,
+   "tags": [
+    "gluten"
+   ],
+   "fib": 6,
+   "cls": "oats",
+   "common": false
+  },
+  {
+   "id": "pasta",
+   "name": "Макароны",
+   "unit": "g",
+   "productKey": "pasta",
+   "group": "Крупы и макароны",
+   "kcal": 344,
+   "p": 10.4,
+   "f": 1.1,
+   "c": 71.5,
+   "tags": [
+    "gluten"
+   ],
+   "fib": 3.7,
+   "cls": "pasta",
+   "common": false
+  },
+  {
+   "id": "flour",
+   "name": "Мука пшеничная",
+   "unit": "g",
+   "productKey": "flour",
+   "group": "Крупы и макароны",
+   "kcal": 334,
+   "p": 10.3,
+   "f": 1.1,
+   "c": 69.9,
+   "tags": [
+    "gluten"
+   ],
+   "fib": 3.5,
+   "cls": "flour",
+   "common": true
+  },
+  {
+   "id": "potato",
+   "name": "Картофель",
+   "unit": "g",
+   "productKey": "potato",
+   "group": "Овощи и зелень",
+   "kcal": 77,
+   "p": 2,
+   "f": 0.4,
+   "c": 16.3,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 2,
+   "cls": "potato",
+   "common": false
+  },
+  {
+   "id": "carrot",
+   "name": "Морковь",
+   "unit": "g",
+   "productKey": "carrot",
+   "group": "Овощи и зелень",
+   "kcal": 35,
+   "p": 1.3,
+   "f": 0.1,
+   "c": 6.9,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 2.4,
+   "cls": "veg",
+   "common": true
+  },
+  {
+   "id": "onion",
+   "name": "Лук репчатый",
+   "unit": "g",
+   "productKey": "onion",
+   "group": "Овощи и зелень",
+   "kcal": 41,
+   "p": 1.4,
+   "f": 0,
+   "c": 8.2,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 3,
+   "cls": "veg",
+   "common": true
+  },
+  {
+   "id": "cabbage",
+   "name": "Капуста белокочанная",
+   "unit": "g",
+   "productKey": "cabbage",
+   "group": "Овощи и зелень",
+   "kcal": 27,
+   "p": 1.8,
+   "f": 0.1,
+   "c": 4.7,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 2,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "beet",
+   "name": "Свёкла",
+   "unit": "g",
+   "productKey": "beet",
+   "group": "Овощи и зелень",
+   "kcal": 42,
+   "p": 1.5,
+   "f": 0.1,
+   "c": 8.8,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 2.5,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "cucumber",
+   "name": "Огурцы",
+   "unit": "g",
+   "productKey": "cucumber",
+   "group": "Овощи и зелень",
+   "kcal": 14,
+   "p": 0.8,
+   "f": 0.1,
+   "c": 2.5,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 1,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "tomato",
+   "name": "Помидоры",
+   "unit": "g",
+   "productKey": "tomato",
+   "group": "Овощи и зелень",
+   "kcal": 20,
+   "p": 0.6,
+   "f": 0.2,
+   "c": 4.2,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 1.2,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "bell_pepper",
+   "name": "Перец болгарский",
+   "unit": "g",
+   "productKey": "bell_pepper",
+   "group": "Овощи и зелень",
+   "kcal": 27,
+   "p": 1.3,
+   "f": 0,
+   "c": 5.3,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 1.9,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "zucchini",
+   "name": "Кабачки",
+   "unit": "g",
+   "productKey": "zucchini",
+   "group": "Овощи и зелень",
+   "kcal": 24,
+   "p": 0.6,
+   "f": 0.3,
+   "c": 4.6,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 1,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "mushrooms",
+   "name": "Шампиньоны",
+   "unit": "g",
+   "productKey": "mushrooms",
+   "group": "Овощи и зелень",
+   "kcal": 27,
+   "p": 4.3,
+   "f": 1,
+   "c": 0.1,
+   "tags": [
+    "vegetable",
+    "mushroom"
+   ],
+   "fib": 2.6,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "garlic",
+   "name": "Чеснок",
+   "unit": "g",
+   "productKey": null,
+   "group": "Овощи и зелень",
+   "kcal": 143,
+   "p": 6.5,
+   "f": 0.5,
+   "c": 29.9,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 1.5,
+   "cls": "veg",
+   "common": true
+  },
+  {
+   "id": "dill",
+   "name": "Зелень (укроп, петрушка)",
+   "unit": "g",
+   "productKey": null,
+   "group": "Овощи и зелень",
+   "kcal": 40,
+   "p": 2.5,
+   "f": 0.5,
+   "c": 6.3,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 2.8,
+   "cls": "veg",
+   "common": true
+  },
+  {
+   "id": "green_onion",
+   "name": "Зелёный лук",
+   "unit": "g",
+   "productKey": null,
+   "group": "Овощи и зелень",
+   "kcal": 20,
+   "p": 1.3,
+   "f": 0.1,
+   "c": 3.2,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 1.8,
+   "cls": "veg",
+   "common": true
+  },
+  {
+   "id": "banana",
+   "name": "Бананы",
+   "unit": "g",
+   "productKey": "banana",
+   "group": "Фрукты",
+   "kcal": 95,
+   "p": 1.5,
+   "f": 0.2,
+   "c": 21.8,
+   "tags": [
+    "fruit"
+   ],
+   "fib": 1.7,
+   "cls": "fruit",
+   "common": false
+  },
+  {
+   "id": "apple",
+   "name": "Яблоки",
+   "unit": "g",
+   "productKey": null,
+   "group": "Фрукты",
+   "kcal": 47,
+   "p": 0.4,
+   "f": 0.4,
+   "c": 9.8,
+   "tags": [
+    "fruit"
+   ],
+   "fib": 2.4,
+   "cls": "fruit",
+   "common": false
+  },
+  {
+   "id": "lemon",
+   "name": "Лимон",
+   "unit": "g",
+   "productKey": null,
+   "group": "Фрукты",
+   "kcal": 34,
+   "p": 0.9,
+   "f": 0.1,
+   "c": 3,
+   "tags": [
+    "fruit"
+   ],
+   "fib": 2,
+   "cls": "fruit",
+   "common": true
+  },
+  {
+   "id": "green_peas",
+   "name": "Горошек консервированный",
+   "unit": "g",
+   "productKey": "green_peas",
+   "group": "Консервы и соусы",
+   "kcal": 55,
+   "p": 3.1,
+   "f": 0.2,
+   "c": 6.5,
+   "tags": [],
+   "fib": 4,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "canned_beans",
+   "name": "Фасоль консервированная",
+   "unit": "g",
+   "productKey": "canned_beans",
+   "group": "Консервы и соусы",
+   "kcal": 99,
+   "p": 6.7,
+   "f": 0.3,
+   "c": 17.4,
+   "tags": [],
+   "fib": 6,
+   "cls": "legume",
+   "common": false
+  },
+  {
+   "id": "canned_corn",
+   "name": "Кукуруза консервированная",
+   "unit": "g",
+   "productKey": "canned_corn",
+   "group": "Консервы и соусы",
+   "kcal": 58,
+   "p": 2.2,
+   "f": 0.4,
+   "c": 11.2,
+   "tags": [],
+   "fib": 3,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "tomato_paste",
+   "name": "Томатная паста",
+   "unit": "g",
+   "productKey": "tomato_paste",
+   "group": "Консервы и соусы",
+   "kcal": 99,
+   "p": 4.8,
+   "f": 0,
+   "c": 19,
+   "tags": [],
+   "fib": 4,
+   "common": true
+  },
+  {
+   "id": "mayonnaise",
+   "name": "Майонез",
+   "unit": "g",
+   "productKey": "mayonnaise",
+   "group": "Консервы и соусы",
+   "kcal": 627,
+   "p": 3.1,
+   "f": 67,
+   "c": 2.6,
+   "tags": [
+    "egg"
+   ],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "pesto",
+   "name": "Соус песто",
+   "unit": "g",
+   "productKey": null,
+   "group": "Консервы и соусы",
+   "kcal": 520,
+   "p": 5,
+   "f": 52,
+   "c": 6,
+   "tags": [
+    "dairy",
+    "nuts"
+   ],
+   "rare": true,
+   "fib": 1,
+   "common": false
+  },
+  {
+   "id": "sunflower_oil",
+   "name": "Масло подсолнечное",
+   "unit": "ml",
+   "productKey": "sunflower_oil",
+   "group": "Бакалея и специи",
+   "kcal": 899,
+   "p": 0,
+   "f": 99.9,
+   "c": 0,
+   "density": 0.92,
+   "tags": [],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "sugar",
+   "name": "Сахар",
+   "unit": "g",
+   "productKey": "sugar",
+   "group": "Бакалея и специи",
+   "kcal": 398,
+   "p": 0,
+   "f": 0,
+   "c": 99.7,
+   "tags": [],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "honey",
+   "name": "Мёд",
+   "unit": "g",
+   "productKey": "honey",
+   "group": "Бакалея и специи",
+   "kcal": 329,
+   "p": 0.8,
+   "f": 0,
+   "c": 81.5,
+   "tags": [],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "salt",
+   "name": "Соль",
+   "unit": "g",
+   "productKey": "salt",
+   "group": "Бакалея и специи",
+   "kcal": 0,
+   "p": 0,
+   "f": 0,
+   "c": 0,
+   "tags": [],
+   "staple": true,
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "black_pepper",
+   "name": "Перец чёрный молотый",
+   "unit": "g",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 251,
+   "p": 10.4,
+   "f": 3.3,
+   "c": 38.7,
+   "tags": [],
+   "staple": true,
+   "fib": 25,
+   "common": true
+  },
+  {
+   "id": "bay_leaf",
+   "name": "Лавровый лист",
+   "unit": "pcs",
+   "gramsPerUnit": 0.2,
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 313,
+   "p": 7.6,
+   "f": 8.4,
+   "c": 48.7,
+   "tags": [],
+   "staple": true,
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "paprika",
+   "name": "Паприка молотая",
+   "unit": "g",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 289,
+   "p": 14,
+   "f": 13,
+   "c": 34,
+   "tags": [],
+   "staple": true,
+   "fib": 35,
+   "common": true
+  },
+  {
+   "id": "curry",
+   "name": "Приправа карри",
+   "unit": "g",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 325,
+   "p": 14,
+   "f": 14,
+   "c": 25,
+   "tags": [],
+   "rare": true,
+   "fib": 33,
+   "common": false
+  },
+  {
+   "id": "vinegar",
+   "name": "Уксус 9%",
+   "unit": "ml",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 11,
+   "p": 0,
+   "f": 0,
+   "c": 0,
+   "tags": [],
+   "staple": true,
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "water",
+   "name": "Вода",
+   "unit": "ml",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 0,
+   "p": 0,
+   "f": 0,
+   "c": 0,
+   "tags": [],
+   "staple": true,
+   "notCounted": true,
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "bread",
+   "name": "Хлеб",
+   "unit": "g",
+   "productKey": "bread",
+   "group": "Хлеб",
+   "kcal": 242,
+   "p": 8.1,
+   "f": 1,
+   "c": 48.8,
+   "tags": [
+    "gluten"
+   ],
+   "fib": 3,
+   "cls": "bread",
+   "common": false
+  },
+  {
+   "id": "frozen_veg_mix",
+   "name": "Овощная смесь замороженная",
+   "unit": "g",
+   "productKey": "frozen_veg_mix",
+   "group": "Заморозка",
+   "kcal": 40,
+   "p": 2,
+   "f": 0.3,
+   "c": 7,
+   "tags": [
+    "vegetable"
+   ],
+   "fib": 3,
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "chicken_wings",
+   "name": "Куриные крылья",
+   "unit": "g",
+   "productKey": "chicken_wings",
+   "group": "Мясо и птица",
+   "kcal": 186,
+   "p": 19.2,
+   "f": 12.2,
+   "c": 0,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "cls": "chicken",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "chicken_liver",
+   "name": "Печень куриная",
+   "unit": "g",
+   "productKey": "chicken_liver",
+   "group": "Мясо и птица",
+   "kcal": 137,
+   "p": 20.4,
+   "f": 5.9,
+   "c": 0.7,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "cls": "offal",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "chicken_hearts",
+   "name": "Сердечки куриные",
+   "unit": "g",
+   "productKey": "chicken_hearts",
+   "group": "Мясо и птица",
+   "kcal": 159,
+   "p": 15.8,
+   "f": 10.3,
+   "c": 0.8,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "cls": "offal",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "turkey_fillet",
+   "name": "Филе индейки",
+   "unit": "g",
+   "productKey": "turkey_fillet",
+   "group": "Мясо и птица",
+   "kcal": 114,
+   "p": 24,
+   "f": 1.5,
+   "c": 0,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "cls": "turkey",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "whole_chicken",
+   "name": "Цыплёнок-бройлер (тушка)",
+   "unit": "g",
+   "productKey": "whole_chicken",
+   "group": "Мясо и птица",
+   "kcal": 165,
+   "p": 15,
+   "f": 11.5,
+   "c": 0,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "cls": "chicken",
+   "note": "Вес с костями; пищевая ценность — на 100 г тушки",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "minced_chicken",
+   "name": "Фарш куриный",
+   "unit": "g",
+   "productKey": "minced_chicken",
+   "group": "Мясо и птица",
+   "kcal": 143,
+   "p": 17.4,
+   "f": 8.1,
+   "c": 0,
+   "tags": [
+    "meat",
+    "poultry"
+   ],
+   "cls": "chicken",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "beef_liver",
+   "name": "Печень говяжья",
+   "unit": "g",
+   "productKey": "beef_liver",
+   "group": "Мясо и птица",
+   "kcal": 127,
+   "p": 17.9,
+   "f": 3.7,
+   "c": 5.3,
+   "tags": [
+    "meat",
+    "beef"
+   ],
+   "cls": "offal",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "bacon",
+   "name": "Бекон",
+   "unit": "g",
+   "productKey": "bacon",
+   "group": "Мясо и птица",
+   "kcal": 400,
+   "p": 13,
+   "f": 38,
+   "c": 0,
+   "tags": [
+    "meat",
+    "pork",
+    "processed"
+   ],
+   "cls": "processed",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "ham",
+   "name": "Ветчина",
+   "unit": "g",
+   "productKey": "ham",
+   "group": "Мясо и птица",
+   "kcal": 250,
+   "p": 15,
+   "f": 21,
+   "c": 1,
+   "tags": [
+    "meat",
+    "pork",
+    "processed"
+   ],
+   "cls": "processed",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "smoked_sausage",
+   "name": "Колбаса полукопчёная",
+   "unit": "g",
+   "productKey": "smoked_sausage",
+   "group": "Мясо и птица",
+   "kcal": 400,
+   "p": 16,
+   "f": 36,
+   "c": 1,
+   "tags": [
+    "meat",
+    "pork",
+    "processed"
+   ],
+   "cls": "processed",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "canned_meat",
+   "name": "Тушёнка (говядина/свинина)",
+   "unit": "g",
+   "productKey": "canned_meat",
+   "group": "Консервы и соусы",
+   "kcal": 220,
+   "p": 15,
+   "f": 17,
+   "c": 0.5,
+   "tags": [
+    "meat",
+    "beef"
+   ],
+   "cls": "canned_meat",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "mackerel",
+   "name": "Скумбрия свежемороженая",
+   "unit": "g",
+   "productKey": "mackerel",
+   "group": "Рыба",
+   "kcal": 191,
+   "p": 18,
+   "f": 13.2,
+   "c": 0,
+   "tags": [
+    "fish"
+   ],
+   "cls": "fish",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "pink_salmon",
+   "name": "Горбуша",
+   "unit": "g",
+   "productKey": "pink_salmon",
+   "group": "Рыба",
+   "kcal": 142,
+   "p": 20.5,
+   "f": 6.5,
+   "c": 0,
+   "tags": [
+    "fish"
+   ],
+   "cls": "fish",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "herring",
+   "name": "Сельдь слабосолёная (филе)",
+   "unit": "g",
+   "productKey": "herring",
+   "group": "Рыба",
+   "kcal": 217,
+   "p": 19,
+   "f": 15,
+   "c": 0,
+   "tags": [
+    "fish"
+   ],
+   "cls": "fish",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "shrimp",
+   "name": "Креветки варёно-мороженые",
+   "unit": "g",
+   "productKey": "shrimp",
+   "group": "Рыба",
+   "kcal": 97,
+   "p": 18,
+   "f": 2,
+   "c": 0,
+   "tags": [
+    "fish",
+    "seafood"
+   ],
+   "cls": "seafood",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "squid",
+   "name": "Кальмар",
+   "unit": "g",
+   "productKey": "squid",
+   "group": "Рыба",
+   "kcal": 100,
+   "p": 18,
+   "f": 2.2,
+   "c": 2,
+   "tags": [
+    "fish",
+    "seafood"
+   ],
+   "cls": "seafood",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "crab_sticks",
+   "name": "Крабовые палочки",
+   "unit": "g",
+   "productKey": "crab_sticks",
+   "group": "Рыба",
+   "kcal": 94,
+   "p": 6,
+   "f": 1,
+   "c": 15.5,
+   "tags": [
+    "fish"
+   ],
+   "cls": "surimi",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "sprats",
+   "name": "Шпроты в масле",
+   "unit": "g",
+   "productKey": "sprats",
+   "group": "Консервы и соусы",
+   "kcal": 363,
+   "p": 17.4,
+   "f": 32.4,
+   "c": 0.4,
+   "tags": [
+    "fish"
+   ],
+   "cls": "canned_fish",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "yogurt",
+   "name": "Йогурт натуральный",
+   "unit": "g",
+   "productKey": "yogurt",
+   "group": "Молочные продукты и яйца",
+   "kcal": 66,
+   "p": 5,
+   "f": 3.2,
+   "c": 3.5,
+   "tags": [
+    "dairy"
+   ],
+   "cls": "dairy",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "processed_cheese",
+   "name": "Сыр плавленый",
+   "unit": "g",
+   "productKey": "processed_cheese",
+   "group": "Молочные продукты и яйца",
+   "kcal": 260,
+   "p": 12,
+   "f": 20,
+   "c": 6,
+   "tags": [
+    "dairy"
+   ],
+   "cls": "cheese",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "cream_cheese",
+   "name": "Сыр творожный",
+   "unit": "g",
+   "productKey": "cream_cheese",
+   "group": "Молочные продукты и яйца",
+   "kcal": 230,
+   "p": 7,
+   "f": 21,
+   "c": 3,
+   "tags": [
+    "dairy"
+   ],
+   "cls": "cheese",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "feta",
+   "name": "Брынза или фета",
+   "unit": "g",
+   "productKey": "feta",
+   "group": "Молочные продукты и яйца",
+   "kcal": 260,
+   "p": 17,
+   "f": 21,
+   "c": 0.4,
+   "tags": [
+    "dairy"
+   ],
+   "cls": "cheese",
+   "fib": 0,
+   "common": false
+  },
+  {
+   "id": "pearl_barley",
+   "name": "Перловая крупа",
+   "unit": "g",
+   "productKey": "pearl_barley",
+   "group": "Крупы и макароны",
+   "kcal": 320,
+   "p": 9.3,
+   "f": 1.1,
+   "c": 66.9,
+   "fib": 7.8,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "barley",
+   "common": false
+  },
+  {
+   "id": "barley_grits",
+   "name": "Ячневая крупа",
+   "unit": "g",
+   "productKey": "barley_grits",
+   "group": "Крупы и макароны",
+   "kcal": 313,
+   "p": 10,
+   "f": 1.3,
+   "c": 65,
+   "fib": 8,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "barley",
+   "common": false
+  },
+  {
+   "id": "corn_grits",
+   "name": "Кукурузная крупа",
+   "unit": "g",
+   "productKey": "corn_grits",
+   "group": "Крупы и макароны",
+   "kcal": 328,
+   "p": 8.3,
+   "f": 1.2,
+   "c": 71,
+   "fib": 4.8,
+   "tags": [],
+   "cls": "corn",
+   "common": false
+  },
+  {
+   "id": "bulgur",
+   "name": "Булгур",
+   "unit": "g",
+   "productKey": "bulgur",
+   "group": "Крупы и макароны",
+   "kcal": 342,
+   "p": 12.3,
+   "f": 1.3,
+   "c": 63,
+   "fib": 12,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "bulgur",
+   "common": false
+  },
+  {
+   "id": "lentils",
+   "name": "Чечевица красная",
+   "unit": "g",
+   "productKey": "lentils",
+   "group": "Крупы и макароны",
+   "kcal": 314,
+   "p": 24,
+   "f": 1.5,
+   "c": 46,
+   "fib": 11,
+   "tags": [],
+   "cls": "legume",
+   "common": false
+  },
+  {
+   "id": "split_peas",
+   "name": "Горох колотый",
+   "unit": "g",
+   "productKey": "split_peas",
+   "group": "Крупы и макароны",
+   "kcal": 298,
+   "p": 20.5,
+   "f": 2,
+   "c": 49.5,
+   "fib": 11,
+   "tags": [],
+   "cls": "legume",
+   "common": false
+  },
+  {
+   "id": "muesli",
+   "name": "Мюсли без сахара",
+   "unit": "g",
+   "productKey": "muesli",
+   "group": "Крупы и макароны",
+   "kcal": 360,
+   "p": 9,
+   "f": 7,
+   "c": 64,
+   "fib": 7,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "oats",
+   "common": false
+  },
+  {
+   "id": "lavash",
+   "name": "Лаваш тонкий",
+   "unit": "g",
+   "productKey": "lavash",
+   "group": "Хлеб",
+   "kcal": 236,
+   "p": 8,
+   "f": 1,
+   "c": 48,
+   "fib": 2,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "bread",
+   "common": false
+  },
+  {
+   "id": "crispbread",
+   "name": "Хлебцы ржаные",
+   "unit": "g",
+   "productKey": "crispbread",
+   "group": "Хлеб",
+   "kcal": 300,
+   "p": 11,
+   "f": 3,
+   "c": 57,
+   "fib": 14,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "bread",
+   "common": false
+  },
+  {
+   "id": "breadcrumbs",
+   "name": "Сухари панировочные",
+   "unit": "g",
+   "productKey": "breadcrumbs",
+   "group": "Хлеб",
+   "kcal": 347,
+   "p": 9.7,
+   "f": 1.9,
+   "c": 77.6,
+   "fib": 4,
+   "tags": [
+    "gluten"
+   ],
+   "common": true
+  },
+  {
+   "id": "pumpkin",
+   "name": "Тыква",
+   "unit": "g",
+   "productKey": "pumpkin",
+   "group": "Овощи и зелень",
+   "kcal": 22,
+   "p": 1,
+   "f": 0.1,
+   "c": 4.4,
+   "fib": 2,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "eggplant",
+   "name": "Баклажаны",
+   "unit": "g",
+   "productKey": "eggplant",
+   "group": "Овощи и зелень",
+   "kcal": 24,
+   "p": 1.2,
+   "f": 0.1,
+   "c": 4.5,
+   "fib": 2.5,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "radish",
+   "name": "Редис",
+   "unit": "g",
+   "productKey": "radish",
+   "group": "Овощи и зелень",
+   "kcal": 19,
+   "p": 1.2,
+   "f": 0.1,
+   "c": 3.4,
+   "fib": 1.6,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "napa_cabbage",
+   "name": "Капуста пекинская",
+   "unit": "g",
+   "productKey": "napa_cabbage",
+   "group": "Овощи и зелень",
+   "kcal": 16,
+   "p": 1.2,
+   "f": 0.2,
+   "c": 2,
+   "fib": 1.2,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "frozen_broccoli",
+   "name": "Брокколи замороженная",
+   "unit": "g",
+   "productKey": "frozen_broccoli",
+   "group": "Заморозка",
+   "kcal": 28,
+   "p": 3,
+   "f": 0.4,
+   "c": 5.2,
+   "fib": 2.6,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "frozen_cauliflower",
+   "name": "Цветная капуста замороженная",
+   "unit": "g",
+   "productKey": "frozen_cauliflower",
+   "group": "Заморозка",
+   "kcal": 30,
+   "p": 2.5,
+   "f": 0.3,
+   "c": 5.4,
+   "fib": 2.1,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "frozen_green_beans",
+   "name": "Фасоль стручковая замороженная",
+   "unit": "g",
+   "productKey": "frozen_green_beans",
+   "group": "Заморозка",
+   "kcal": 24,
+   "p": 2,
+   "f": 0.2,
+   "c": 3.6,
+   "fib": 2.5,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "frozen_berries",
+   "name": "Ягоды замороженные",
+   "unit": "g",
+   "productKey": "frozen_berries",
+   "group": "Заморозка",
+   "kcal": 45,
+   "p": 0.8,
+   "f": 0.4,
+   "c": 9,
+   "fib": 3,
+   "tags": [
+    "fruit"
+   ],
+   "cls": "fruit",
+   "common": false
+  },
+  {
+   "id": "sauerkraut",
+   "name": "Капуста квашеная",
+   "unit": "g",
+   "productKey": "sauerkraut",
+   "group": "Овощи и зелень",
+   "kcal": 23,
+   "p": 1.8,
+   "f": 0.1,
+   "c": 3,
+   "fib": 2,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "pickles",
+   "name": "Огурцы солёные",
+   "unit": "g",
+   "productKey": "pickles",
+   "group": "Консервы и соусы",
+   "kcal": 13,
+   "p": 0.8,
+   "f": 0.1,
+   "c": 1.7,
+   "fib": 1,
+   "tags": [
+    "vegetable"
+   ],
+   "cls": "veg",
+   "common": false
+  },
+  {
+   "id": "olives",
+   "name": "Маслины без косточек",
+   "unit": "g",
+   "productKey": "olives",
+   "group": "Консервы и соусы",
+   "kcal": 166,
+   "p": 1.4,
+   "f": 15,
+   "c": 3.5,
+   "fib": 3,
+   "tags": [],
+   "common": false
+  },
+  {
+   "id": "nuts",
+   "name": "Грецкие орехи",
+   "unit": "g",
+   "productKey": "nuts",
+   "group": "Бакалея и специи",
+   "kcal": 654,
+   "p": 15.2,
+   "f": 65.2,
+   "c": 7,
+   "fib": 6.7,
+   "tags": [
+    "nuts"
+   ],
+   "common": false
+  },
+  {
+   "id": "dried_fruits",
+   "name": "Сухофрукты (курага, изюм, чернослив)",
+   "unit": "g",
+   "productKey": "dried_fruits",
+   "group": "Фрукты",
+   "kcal": 260,
+   "p": 3,
+   "f": 0.5,
+   "c": 60,
+   "fib": 7,
+   "tags": [
+    "fruit"
+   ],
+   "cls": "fruit",
+   "common": false
+  },
+  {
+   "id": "tangerine",
+   "name": "Мандарины",
+   "unit": "g",
+   "productKey": null,
+   "group": "Фрукты",
+   "kcal": 38,
+   "p": 0.8,
+   "f": 0.2,
+   "c": 7.5,
+   "fib": 1.9,
+   "tags": [
+    "fruit"
+   ],
+   "cls": "fruit",
+   "common": false
+  },
+  {
+   "id": "pear",
+   "name": "Груши",
+   "unit": "g",
+   "productKey": null,
+   "group": "Фрукты",
+   "kcal": 47,
+   "p": 0.4,
+   "f": 0.3,
+   "c": 10.3,
+   "fib": 2.8,
+   "tags": [
+    "fruit"
+   ],
+   "cls": "fruit",
+   "common": false
+  },
+  {
+   "id": "soy_sauce",
+   "name": "Соевый соус",
+   "unit": "ml",
+   "productKey": "soy_sauce",
+   "group": "Консервы и соусы",
+   "kcal": 51,
+   "p": 6,
+   "f": 0,
+   "c": 6.6,
+   "density": 1.15,
+   "tags": [
+    "gluten"
+   ],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "ketchup",
+   "name": "Кетчуп",
+   "unit": "g",
+   "productKey": "ketchup",
+   "group": "Консервы и соусы",
+   "kcal": 93,
+   "p": 1.8,
+   "f": 1,
+   "c": 22,
+   "tags": [],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "mustard",
+   "name": "Горчица столовая",
+   "unit": "g",
+   "productKey": "mustard",
+   "group": "Консервы и соусы",
+   "kcal": 143,
+   "p": 9.9,
+   "f": 12.7,
+   "c": 5.3,
+   "tags": [],
+   "fib": 0,
+   "common": true
+  },
+  {
+   "id": "vareniki_cottage",
+   "name": "Вареники с творогом (замороженные)",
+   "unit": "g",
+   "productKey": "vareniki_cottage",
+   "group": "Заморозка",
+   "kcal": 200,
+   "p": 10,
+   "f": 4,
+   "c": 30,
+   "fib": 1,
+   "tags": [
+    "dairy",
+    "gluten"
+   ],
+   "cls": "semi",
+   "common": false
+  },
+  {
+   "id": "vareniki_potato",
+   "name": "Вареники с картофелем (замороженные)",
+   "unit": "g",
+   "productKey": "vareniki_potato",
+   "group": "Заморозка",
+   "kcal": 150,
+   "p": 4,
+   "f": 1.5,
+   "c": 30,
+   "fib": 1.5,
+   "tags": [
+    "gluten"
+   ],
+   "cls": "semi",
+   "common": false
+  },
+  {
+   "id": "manty",
+   "name": "Манты (замороженные)",
+   "unit": "g",
+   "productKey": "manty",
+   "group": "Заморозка",
+   "kcal": 200,
+   "p": 8,
+   "f": 9,
+   "c": 22,
+   "fib": 1,
+   "tags": [
+    "meat",
+    "gluten"
+   ],
+   "cls": "semi",
+   "common": false
+  },
+  {
+   "id": "cinnamon",
+   "name": "Корица молотая",
+   "unit": "g",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 247,
+   "p": 4,
+   "f": 1.2,
+   "c": 27,
+   "fib": 53,
+   "tags": [],
+   "staple": true,
+   "common": true
+  },
+  {
+   "id": "baking_powder",
+   "name": "Разрыхлитель",
+   "unit": "g",
+   "productKey": null,
+   "group": "Бакалея и специи",
+   "kcal": 79,
+   "p": 0,
+   "f": 0,
+   "c": 38,
+   "tags": [],
+   "staple": true,
+   "fib": 0,
+   "common": true
+  }
+ ]
+}
