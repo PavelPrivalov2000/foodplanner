@@ -18,7 +18,7 @@ import * as Settings from './ui/settings.js';
 import * as Forms from './ui/forms.js';
 import * as Missing from './ui/missing.js';
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.5.1';
 
 const NAV = [
   { route: 'home', label: 'Главная', icon: 'home' },
@@ -441,9 +441,12 @@ function registerSW() {
       });
     });
   }).catch((e) => console.warn('SW', e));
+  // Перезагрузка нужна только при переходе на новую версию. При самом первом открытии сайта service worker
+  // начинает управлять страницей впервые — перезагружать её не нужно (иначе пропадёт начатая настройка).
+  const hadController = !!navigator.serviceWorker.controller;
   let reloaded = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloaded) return; reloaded = true; location.reload();
+    if (!hadController || reloaded) return; reloaded = true; location.reload();
   });
 }
 
