@@ -26,11 +26,11 @@ export function render(app) {
       <div class="progress" role="progressbar" aria-valuenow="${i + 1}" aria-valuemin="1" aria-valuemax="${STEPS.length}"><span style="width:${pct}%"></span></div>
       <span class="wiz-count">${i + 1}/${STEPS.length}</span>
     </div>
-    ${i === 0 && !app.state.onboarded ? `<div class="wiz-hello"><h2>Давайте настроим меню</h2><p class="muted">Пара минут — и приложение составит рацион и список покупок под ваш бюджет. Всё можно поменять позже в настройках.</p>
-      <div class="wiz-import card"><div>${icon('upload')}</div><div><b>Уже пользуетесь приложением на другом устройстве?</b>
-        <p class="small muted">Импортируйте файл экспорта: настройки, вкусы, меню, запасы, свои цены и база цен перенесутся сразу.</p>
+    ${i === 0 && !app.state.onboarded ? `<div class="wiz-hello"><h2>Давайте настроим меню</h2><p class="muted">Пара минут — и будут меню и список покупок. Всё можно изменить позже.</p>
+      <div class="wiz-import card"><div>${icon('upload')}</div><div><b>Переносите с другого устройства?</b>
+        <p class="small muted">Загрузите файл экспорта — настройки, меню и цены перенесутся.</p>
         <label class="btn light small file-btn">Импортировать из файла<input type="file" accept=".json,application/json" data-change="importData" hidden></label></div></div></div>` : ''}
-    <div class="wiz-card card">
+    <div class="wiz-card card" data-k="wiz-${key}">
       <div class="wiz-ic">${icon(sec.icon)}</div>
       <h2>${sec.title}</h2>
       <p class="muted">${sec.lead}</p>

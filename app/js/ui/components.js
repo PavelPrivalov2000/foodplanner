@@ -44,7 +44,7 @@ export function portionPrice(app, r) {
   if (!app.prices()) return '';
   const c = app.recipeCost(r);
   return c.complete ? `<span class="price-tag">≈ ${money(c.perPortion)} <small>/ порция</small></span>`
-    : '<span class="price-tag none" title="Нет подтверждённой цены у части продуктов">цена неполная</span>';
+    : `<span class="price-tag none" title="Нет цены у части продуктов — сумма неполная">от ${money(c.perPortion)} <small>/ порция</small></span>`;
 }
 
 export function recipeTile(app, r, { reasons = null } = {}) {
@@ -114,48 +114,88 @@ export function priceUpdateNotes(app) {
   return out.join('');
 }
 
-/** Главный блок: бюджет и стоимость рациона. Сумма показывается только по подтверждённым ценам. */
+/** Сумма с учётом неизвестных цен: «от 4 600 ₽», если часть цен не определена. */
+export function costText(known, unknownN) { return `${unknownN ? 'от ' : ''}${money(known)}`; }
+
+/** Ссылка «Уточнить N цен»: по нажатию — объяснение и список продуктов без цены. */
+export function refineLink(n, cls = 'link-btn') {
+  if (!n) return '';
+  return `<button class="${cls}" data-action="unknownOpen">Уточнить ${n} ${plural(n, 'цену', 'цены', 'цен')}</button>`;
+}
+
+/**
+ * Одна строка о состоянии базы цен — вверху экранов, где есть цены. Подробности — по нажатию.
+ * Подпись источника со ссылкой остаётся на экране (условие использования данных Шопоклика).
+ */
+export function priceStatus(app) {
+  const db = app.prices();
+  if (!db) {
+    return `<div class="pstat info">${icon('tag')}<span class="pstat-t">Цены не загружены — стоимость не считается</span>
+      <button class="link-btn" data-action="priceInfoOpen">Загрузить</button></div>`;
+  }
+  const meta = app.index().meta;
+  const f = freshness(meta.latestDate, app.today);
+  const old = f.level === 'stale' || f.level === 'very_stale';
+  const attr = `<a href="${esc(db.sourceUrl || 'https://shopoclick.ru')}" target="_blank" rel="noopener">${esc(db.attribution || 'Цены: Шопоклик')}</a>`;
+  return `<div class="pstat ${old ? 'warn' : ''}">${old ? icon('clock') : icon('tag')}<span class="pstat-t">${attr}, ${meta.latestDate ? `на ${dayMonthShort(meta.latestDate)}` : 'дата неизвестна'}${old ? ` · ${f.days} дн. назад` : ''}</span>
+    <button class="icon-btn xs" data-action="priceInfoOpen" aria-label="О ценах">${icon('info')}</button></div>`;
+}
+
+function dayMonthShort(iso) { const [y, m, d] = iso.slice(0, 10).split('-').map(Number); return `${d} ${['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][m - 1]}`; }
+
+/** Карточка стоимости: сумма покупок и (если задан) бюджет. Подробный расчёт — в раскрывающемся блоке экрана. */
 export function budgetCard(app) {
   const st = app.state;
   const s = st.settings;
+  const daysTxt = `${s.period.days} ${plural(s.period.days, 'день', 'дня', 'дней')}`;
   if (!st.plan) {
     return `<div class="budget card hero-card">
-      <div class="hero-kicker">Бюджет на ${s.period.days} ${plural(s.period.days, 'день', 'дня', 'дней')}</div>
-      <div class="hero-sum">${s.budget ? money(s.budget) : 'не задан'}</div>
+      <div class="hero-kicker">Покупки на ${daysTxt}${s.budget ? ` · бюджет ${money(s.budget)}` : ''}</div>
       <p>Меню ещё не составлено.</p>
-      <button class="btn primary big" data-action="generate">Составить меню</button></div>`;
+      <button class="btn primary" data-action="generate">Составить меню</button></div>`;
   }
   const list = app.shoppingList();
   const known = list.knownTotal;
   const budget = s.budget;
   const unknownN = list.unknown.length;
   const pct = budget ? Math.min(100, Math.round(known / budget * 100)) : 0;
-  let status, cls;
+  let status = '', cls = 'ok';
   if (budget && known > budget) {
-    status = `Не укладывается: не хватает ${money(known - budget)}${unknownN ? ` (и это ещё без ${unknownN} ${plural(unknownN, 'продукта', 'продуктов', 'продуктов')} без цены)` : ''}.`;
+    status = `Дороже бюджета на ${money(known - budget)}`;
     cls = 'over';
-  } else if (unknownN) {
-    status = `Полная стоимость пока неизвестна: у ${unknownN} ${plural(unknownN, 'продукта', 'продуктов', 'продуктов')} нет подтверждённой цены. Укладывается ли меню в бюджет — сказать нельзя.`;
+  } else if (budget && unknownN) {
+    status = 'Уложимся ли в бюджет — станет ясно, когда будут все цены';
     cls = 'unknown';
   } else if (budget) {
-    status = `Укладывается в бюджет. Остаётся ${money(budget - known)}.`;
-    cls = 'ok';
-  } else {
-    status = 'Бюджет не задан — показана полная стоимость покупок.';
-    cls = 'ok';
+    status = `В бюджете, остаётся ${money(budget - known)}`;
   }
-  const consumed = list.consumedTotal;
-  return `<div class="budget card hero-card ${cls}">
-    <div class="hero-kicker">${unknownN ? 'Известная часть покупок' : 'Покупки целыми упаковками'} · ${s.period.days} ${plural(s.period.days, 'день', 'дня', 'дней')}</div>
-    <div class="hero-sum">${money(known)}${budget ? `<small> из ${money(budget)}</small>` : ''}${unknownN ? '<small> + ?</small>' : ''}</div>
+  return `<div class="budget card hero-card compact ${cls}">
+    <div class="hero-kicker">Покупки на ${daysTxt}</div>
+    <div class="hero-line"><div class="hero-sum">${costText(known, unknownN)}${budget ? `<small> из ${money(budget)}</small>` : ''}</div>
+      <a class="hero-go" href="#/shopping" aria-label="Список покупок">${icon('cart')}</a></div>
     ${budget ? `<div class="bar"><span style="width:${pct}%"></span></div>` : ''}
-    <p class="status">${status}</p>
-    <div class="cost-split">
-      <div><span class="muted tiny">Съедим продуктов на</span><b>${money(consumed)}${unknownN ? ' + ?' : ''}</b></div>
-      <div><span class="muted tiny">Останется в упаковках</span><b>${money(Math.max(0, known - consumed))}</b></div>
-    </div>
-    ${unknownN ? `<a class="btn small light" href="#/shopping">Без цены: ${list.unknown.slice(0, 3).map((l) => esc(l.name)).join(', ')}${unknownN > 3 ? '…' : ''} →</a>` : ''}
+    ${status || unknownN ? `<p class="status">${esc(status)}${status && unknownN ? ' · ' : ''}${refineLink(unknownN, 'link-btn on-hero')}</p>` : ''}
   </div>`;
+}
+
+/** Подробности стоимости: съедим / останется, бюджет в день. */
+export function costDetails(app) {
+  const st = app.state;
+  if (!st.plan) return '';
+  const list = app.shoppingList();
+  const known = list.knownTotal, consumed = list.consumedTotal, unknownN = list.unknown.length;
+  const s = st.settings;
+  const people = s.adults + s.children;
+  return `<details class="card more-card" data-keep="cost-more" ${app.ui.open?.has('cost-more') ? 'open' : ''}>
+    <summary>Подробнее о стоимости ${icon('chevron', 'chev')}</summary>
+    <div class="cost-split">
+      <div><span>Уйдёт в блюда</span><b>${costText(consumed, unknownN)}</b></div>
+      <div><span>Останется в упаковках</span><b>${money(Math.max(0, known - consumed))}</b></div>
+    </div>
+    <p class="hint">Покупаем целыми упаковками, поэтому часть продуктов останется на потом.
+      ${people ? `В день — ${costText(known / s.period.days, unknownN)}, на человека — ${costText(known / s.period.days / people, unknownN)}.` : ''}
+      ${unknownN ? ` Сумма неполная: у ${unknownN} ${plural(unknownN, 'продукта', 'продуктов', 'продуктов')} нет цены.` : ''}</p>
+  </details>`;
 }
 
 export function mealLabel(m) { return `${mealIcon(m)} ${MEALS[m].name}`; }

@@ -2,7 +2,7 @@
 // быстрый ввод нескольких цен за раз, список своих цен с выбором «моя цена / цена магазина».
 import { missingPrices, manualVsStore, parseQuickPrice } from '../core/missing.js';
 import { quoteOffer, toOfferUnits } from '../core/pricing.js';
-import { backHeader, priceInfo } from './components.js';
+import { backHeader, priceStatus } from './components.js';
 import { esc, icon, money, qty, unitName, fullDate, plural, uid } from './util.js';
 
 function scopeChains(app) {
@@ -66,9 +66,8 @@ export function render(app) {
       ${rows.map((r) => rowHtml(app, r, chains)).join('')}</details>` : '';
   return `<div class="page missing">
     ${backHeader('Недостающие цены', '#/more')}
-    <p class="muted">Продукты из рецептов, для которых нет подтверждённой цены в магазинах. Пустая цена не считается нулевой:
-      пока её нет, полная стоимость меню остаётся неизвестной. Заполните сразу несколько строк и нажмите «Сохранить».</p>
-    ${priceInfo(app, { compact: true })}
+    ${priceStatus(app)}
+    <p class="muted small">Без этих цен сумма меню неполная. Заполните несколько строк и нажмите «Сохранить».</p>
     <div class="chips mt-s" role="group" aria-label="Магазины">
       <button class="chip ${scope === 'mine' ? 'on' : ''}" data-action="missingScope" data-s="mine">Мои магазины (${app.state.settings.chains.length})</button>
       <button class="chip ${scope === 'all' ? 'on' : ''}" data-action="missingScope" data-s="all">Все сети</button>

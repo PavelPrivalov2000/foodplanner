@@ -114,11 +114,13 @@ function animateOut(dir, done) {
 }
 
 /** Свайп карточки пальцем или мышью. */
+const mounted = new WeakSet(); // экран обновляется точечно — обработчики вешаются на карточку один раз
 export function mount(app, view) {
   const card = view.querySelector('#swipeCard');
-  if (!card) return;
+  if (!card || mounted.has(card)) return;
+  mounted.add(card);
   let x0 = null, dx = 0;
-  const like = card.querySelector('.swipe-stamp.like'), nope = card.querySelector('.swipe-stamp.nope');
+  const like = () => card.querySelector('.swipe-stamp.like'), nope = () => card.querySelector('.swipe-stamp.nope');
   card.addEventListener('pointerdown', (e) => {
     if (e.target.closest('a,button')) return;
     x0 = e.clientX; dx = 0; card.setPointerCapture(e.pointerId); card.style.transition = 'none';
@@ -127,8 +129,8 @@ export function mount(app, view) {
     if (x0 === null) return;
     dx = e.clientX - x0;
     card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`;
-    like.style.opacity = Math.max(0, Math.min(1, dx / 90));
-    nope.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+    like().style.opacity = Math.max(0, Math.min(1, dx / 90));
+    nope().style.opacity = Math.max(0, Math.min(1, -dx / 90));
   });
   const end = () => {
     if (x0 === null) return;
@@ -139,7 +141,7 @@ export function mount(app, view) {
     } else {
       card.style.transition = 'transform .25s ease';
       card.style.transform = '';
-      like.style.opacity = 0; nope.style.opacity = 0;
+      like().style.opacity = 0; nope().style.opacity = 0;
     }
   };
   card.addEventListener('pointerup', end);

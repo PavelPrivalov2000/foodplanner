@@ -1,6 +1,6 @@
 // Service worker: офлайн-работа. Кэшируются оболочка приложения, рецепты, база цен и фото блюд.
 // Пользовательские данные хранятся в localStorage и при обновлении версии не затрагиваются.
-const VERSION = 'fp-1.4.1';
+const VERSION = 'fp-1.5.0';
 const CACHE = `foodplanner-${VERSION}`;
 // Фото живут в отдельном кэше и не скачиваются заново при каждом обновлении приложения.
 const PHOTOS = 'foodplanner-photos-v1';
@@ -9,7 +9,7 @@ const SHELL = [
   'js/main.js',
   'js/core/constants.js', 'js/core/filters.js', 'js/core/loader.js', 'js/core/planner.js', 'js/core/pricing.js',
   'js/core/recipes.js', 'js/core/shopping.js', 'js/core/store.js', 'js/core/nutrition.js', 'js/core/priceupdate.js', 'js/core/missing.js',
-  'js/ui/util.js', 'js/ui/components.js', 'js/ui/forms.js', 'js/ui/home.js', 'js/ui/wizard.js', 'js/ui/plan.js',
+  'js/ui/util.js', 'js/ui/morph.js', 'js/ui/components.js', 'js/ui/forms.js', 'js/ui/home.js', 'js/ui/wizard.js', 'js/ui/plan.js',
   'js/ui/recipes.js', 'js/ui/taste.js', 'js/ui/shopping.js', 'js/ui/pantry.js', 'js/ui/settings.js', 'js/ui/missing.js',
   'data/ingredients.json', 'data/recipes/index.json', 'data/stores.json', 'data/photos/manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/icon-maskable-512.png',

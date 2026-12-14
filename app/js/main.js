@@ -1,11 +1,12 @@
 // Точка входа: загрузка данных, состояние, маршрутизация по hash, делегирование событий.
 import { loadData } from './core/loader.js';
 import { buildPriceIndex, normalizePriceDb } from './core/pricing.js';
-import { buildContext, generatePlan, planReport } from './core/planner.js';
+import { buildContext, generatePlan, planReport, pinnedGroups } from './core/planner.js';
 import { aggregateNeeds, buildShoppingList, recipeCost } from './core/shopping.js';
 import { createStore, settingsHash, PRICES_PREV_KEY } from './core/store.js';
 import { newerBase, priceVersion, checkForUpdate, downloadBase, requiredProductKeys, costSnapshot } from './core/priceupdate.js';
 import { esc, icon, localToday } from './ui/util.js';
+import { morph } from './ui/morph.js';
 import * as Home from './ui/home.js';
 import * as Wizard from './ui/wizard.js';
 import * as Plan from './ui/plan.js';
@@ -17,7 +18,7 @@ import * as Settings from './ui/settings.js';
 import * as Forms from './ui/forms.js';
 import * as Missing from './ui/missing.js';
 
-export const APP_VERSION = '1.4.1';
+export const APP_VERSION = '1.5.0';
 
 const NAV = [
   { route: 'home', label: 'Главная', icon: 'home' },
@@ -65,6 +66,9 @@ const app = {
   ui: { catalog: { q: '', cat: 'all', onlyAllowed: true }, compareOpen: false, shoppingGroup: 'group' },
   cache: {},
   route: { name: 'home', params: [] },
+  scrollMem: {},
+  navStack: [typeof location !== 'undefined' ? (location.hash || '#/') : '#/'],
+  navBack: false,
 
   /** Рабочая база цен: более свежая из встроенной и загруженной на этом устройстве. */
   prices() { return newerBase(this.importedPrices, this.data.basePrices); },
@@ -84,7 +88,7 @@ const app = {
   /** Стоимость блюда (доли упаковок и покупка целыми упаковками) — с кэшем до следующего изменения. */
   recipeCost(r, portions = r.servings) {
     this.cache.rc ||= new Map();
-    const key = r.id + '|' + portions;
+    const key = r.id + (r._v || '') + '|' + portions;
     if (!this.cache.rc.has(key)) this.cache.rc.set(key, recipeCost(r, portions, this.ctx().costCtx));
     return this.cache.rc.get(key);
   },
@@ -116,6 +120,7 @@ const app = {
     const { plan, report } = generatePlan({
       recipes: this.data.recipes, ingMap: this.data.ingMap, index: this.index(), settings,
       prefs: this.state.prefs, pantry: this.state.pantry, today: this.today, shopping: this.state.shopping,
+      pinned: pinnedGroups(this.state.plan),
     }, this.state.seed || 1);
     this.commit((s) => {
       s.plan = plan;
@@ -126,14 +131,38 @@ const app = {
     return report;
   },
 
+  /**
+   * Ориентировочная стоимость закупки без ограничения бюджета: предварительное меню по текущим настройкам.
+   * Сумма — только по подтверждённым ценам; продукты без цены считаются отдельно (расчёт неполный).
+   */
+  estimateBudget(mode) {
+    const settings = { ...this.state.settings, budget: 0, startDate: this.state.settings.startDate || this.today };
+    if (mode) settings.planMode = mode;
+    const { report } = generatePlan({
+      recipes: this.data.recipes, ingMap: this.data.ingMap, index: this.index(), settings,
+      prefs: this.state.prefs, pantry: this.state.pantry, today: this.today, shopping: this.state.shopping,
+    }, this.state.seed || 1);
+    return { cost: report.knownCost, unknown: report.unknownCount, days: settings.period.days, mode: settings.planMode };
+  },
+
   /** Сохранить загруженную базу. keepPrev — сохранить текущую рабочую базу для отката. */
   setImportedPrices(db, { keepPrev = false } = {}) {
     if (keepPrev) { const cur = this.prices(); if (cur && cur !== db) { try { this.store.savePrices(cur, PRICES_PREV_KEY); } catch { /* нет места */ } } }
     this.importedPrices = db;
     this.store.savePrices(db);
+    if (db && this.state?.priceUpdate) { this.state.priceUpdate.importedAt = new Date().toISOString(); this.store.save(this.state); }
     this.invalidate();
   },
   hasPrevPrices() { return !!this.store.loadPrices(PRICES_PREV_KEY); },
+
+  /**
+   * Настроен ли источник автоматического обновления цен: закрытый репозиторий или файлы базы рядом с приложением
+   * (локальная версия на Mac). В опубликованной версии без базы цен обновление ручное — импортом файла.
+   */
+  autoPrices() {
+    const ch = this.state.priceChannel;
+    return (ch?.kind === 'github' && !!ch.repo) || !!this.data.basePrices;
+  },
 
   async fetchJson(url, headers = {}) {
     const r = await fetch(url, { cache: 'no-store', headers });
@@ -143,6 +172,12 @@ const app = {
 
   /** Проверить, есть ли новая база цен. silent — без сообщений (автоматическая проверка при запуске). */
   async checkPrices({ silent = false } = {}) {
+    if (!this.autoPrices()) {
+      // Источник не настроен — это не ошибка: цены обновляются импортом файла.
+      if (this.state.priceUpdate.lastCheckStatus === 'error') this.commit((s) => { s.priceUpdate.lastCheckStatus = null; s.priceUpdate.lastCheckMessage = ''; }, { render: !silent });
+      if (!silent) this.toast('Автообновление не настроено — загрузите файл базы цен');
+      return { status: 'manual' };
+    }
     const res = await checkForUpdate({ fetchJson: (u, h) => this.fetchJson(u, h), channel: this.state.priceChannel,
       token: this.store.getToken(), current: this.prices() });
     this.priceUpdateAvailable = res.status === 'available' ? res.meta : null;
@@ -251,9 +286,9 @@ const app = {
     let route = name || 'home';
     if (!this.state.onboarded && route !== 'setup' && route !== 'settings') route = 'setup';
     const sameRoute = this.route.name === route && this.route.params.join('/') === params.join('/');
+    this.routeChanged = this.route.name !== route;
     this.route = { name: route, params };
     const fn = SCREENS[route] || Home.render;
-    const scroll = sameRoute ? window.scrollY : 0;
     let html;
     try { this.trackPriceChange(); } catch (e) { console.warn('trackPriceChange', e); }
     try { html = fn(this, params); } catch (e) {
@@ -261,10 +296,18 @@ const app = {
       html = `<div class="page"><div class="card warn-card"><b>Ошибка отображения экрана.</b><p class="muted">${esc(e.message)}</p>
         <a class="btn" href="#/home">На главную</a></div></div>`;
     }
-    view.innerHTML = originNote() + html;
-    if (!sameRoute) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
+    if (sameRoute && view.firstChild) {
+      // Тот же экран: меняем только изменившиеся элементы — прокрутка, раскрытые блоки и фокус остаются на месте.
+      morph(view, originNote() + html);
+    } else {
+      view.innerHTML = originNote() + html;
+      // Возврат назад (например, из рецепта) — на прежнее место списка; переход вперёд — к началу экрана.
+      const saved = this.navBack ? this.scrollMem[location.hash || '#/'] : null;
+      window.scrollTo(0, saved || 0);
+      if (!this.navBack && this.routeChanged) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); }
+    }
+    this.navBack = false;
     renderNav(this, route);
-    window.scrollTo(0, scroll);
     if (route === 'taste') Taste.mount(this, view);
   },
 };
@@ -341,7 +384,18 @@ document.addEventListener('toggle', (e) => {
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') app.closeSheet(); });
 // Если файл изображения блюда не загрузился, убираем его — под ним уже нарисована иконка категории.
 document.addEventListener('error', (e) => { const t = e.target; if (t?.tagName === 'IMG' && t.closest('.photo')) t.remove(); }, true);
-window.addEventListener('hashchange', () => { app.navCount = (app.navCount || 0) + 1; app.closeSheet(); app.render(); });
+// Запоминаем прокрутку каждого экрана и отличаем «назад» от перехода вперёд — чтобы возвращаться на то же место.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.addEventListener('scroll', () => { app.scrollMem[location.hash || '#/'] = window.scrollY; }, { passive: true });
+window.addEventListener('hashchange', (e) => {
+  const to = new URL(e.newURL).hash || '#/';
+  const st = app.navStack;
+  app.navBack = st.length > 1 && st[st.length - 2] === to;
+  if (app.navBack) st.pop(); else { st.push(to); if (st.length > 50) st.shift(); }
+  app.navCount = (app.navCount || 0) + 1;
+  app.closeSheet();
+  app.render();
+});
 let lastWide = matchMedia('(min-width: 900px)').matches;
 window.addEventListener('resize', () => {
   const wide = matchMedia('(min-width: 900px)').matches;
@@ -371,7 +425,7 @@ async function boot() {
   try { navigator.storage?.persist?.(); } catch { /* браузер может не поддерживать */ }
   // Автоматическая проверка новой базы цен — не чаще раза в 12 часов и только при наличии сети.
   const last = Date.parse(app.state.priceUpdate.lastCheckAt || 0) || 0;
-  if (navigator.onLine !== false && Date.now() - last > 12 * 3600e3) setTimeout(() => app.checkPrices({ silent: true }).catch(() => {}), 1500);
+  if (app.autoPrices() && navigator.onLine !== false && Date.now() - last > 12 * 3600e3) setTimeout(() => app.checkPrices({ silent: true }).catch(() => {}), 1500);
 }
 
 function registerSW() {

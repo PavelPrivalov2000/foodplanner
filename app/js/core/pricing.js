@@ -149,11 +149,39 @@ export function quoteOffer(ing, needQty, offer) {
 /** Лучшее предложение для количества в одной сети (или среди списка сетей). */
 export function bestQuote(ing, needQty, index, chains) {
   let best = null;
+  const better = (q) => !best || q.cost < best.cost - 0.001 || (Math.abs(q.cost - best.cost) < 0.001 && q.leftover < best.leftover);
   for (const chain of chains) {
-    for (const offer of index.offersFor(ing.id, chain)) {
+    const offers = index.offersFor(ing.id, chain);
+    for (const offer of offers) {
       const q = quoteOffer(ing, needQty, offer);
-      if (!q) continue;
-      if (!best || q.cost < best.cost - 0.001 || (Math.abs(q.cost - best.cost) < 0.001 && q.leftover < best.leftover)) best = q;
+      if (q && better(q)) best = q;
+    }
+    if (offers.length > 1) { const m = mixedQuote(ing, needQty, offers); if (m && m.cost < (best?.cost ?? Infinity) - 1) best = m; }
+  }
+  return best;
+}
+
+/**
+ * Две разные фасовки одного продукта в одном магазине (например, 900 г + 450 г) — если так дешевле,
+ * чем брать несколько одинаковых упаковок. В списке покупок это одна строка с обеими фасовками.
+ */
+export function mixedQuote(ing, needQty, offers) {
+  const list = offers.filter((o) => !o.isWeighted && o.packValue > 0 && o.price > 0);
+  let best = null;
+  for (let i = 0; i < list.length; i++) for (let j = 0; j < list.length; j++) {
+    const A = list[i], B = list[j];
+    if (i === j || A.packUnit !== B.packUnit || A.packValue < B.packValue) continue;
+    const need = toOfferUnits(ing, needQty, A);
+    if (need === null || need <= 0) continue;
+    const maxA = Math.ceil(need / A.packValue - 1e-9);
+    for (let a = 1; a < maxA; a++) {
+      const b = Math.max(1, Math.ceil((need - a * A.packValue) / B.packValue - 1e-9));
+      const cost = round2(a * A.price + b * B.price);
+      const amount = a * A.packValue + b * B.packValue;
+      if (!best || cost < best.cost - 0.001) {
+        best = { offer: A, packs: a + b, buyAmount: amount, cost, leftover: amount - need, packPrice: A.price, unitLabel: 'уп.',
+          parts: [{ offer: A, packs: a }, { offer: B, packs: b }] };
+      }
     }
   }
   return best;

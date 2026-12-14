@@ -26,17 +26,17 @@ export function mulberry32(seed) {
 export const PLAN_MODES = {
   economy: {
     name: 'Максимальная экономия', short: 'Экономия',
-    hint: 'Самые доступные блюда; разнообразие и баланс учитываются, но слабее',
+    hint: 'Самые доступные блюда',
     cost: 3.5, variety: 0.55, nutrition: 0.6, unknown: 4, fruitUnknown: 3, maxUsesPerWeek: 3, processedPerWeek: 2, maxDaysPerWeek: 4, proteinDaysPerWeek: 5, cannedDaysPerWeek: 3, extras: 'energy',
   },
   balanced: {
     name: 'Сбалансированное домашнее питание', short: 'Баланс',
-    hint: 'Разные белки и гарниры, овощи каждый день, без лишних полуфабрикатов. Цена учитывается, но не любой ценой',
+    hint: 'Разные белки и гарниры, овощи каждый день',
     cost: 1.1, variety: 1, nutrition: 1, unknown: 3, fruitUnknown: 1, maxUsesPerWeek: 2, processedPerWeek: 1, maxDaysPerWeek: 3, proteinDaysPerWeek: 4, cannedDaysPerWeek: 2, extras: 'full',
   },
   variety: {
     name: 'Максимальное разнообразие', short: 'Разнообразие',
-    hint: 'Почти без повторов блюд за неделю, в пределах бюджета',
+    hint: 'Почти без повторов за неделю',
     cost: 0.5, variety: 1.7, nutrition: 1, unknown: 2.5, fruitUnknown: 1, maxUsesPerWeek: 1, processedPerWeek: 1, maxDaysPerWeek: 2, proteinDaysPerWeek: 4, cannedDaysPerWeek: 2, extras: 'full',
   },
 };
@@ -132,7 +132,7 @@ function batchSpan(r, d, meal, grid, ctx) {
 
 /** Учёт того, что уже стоит в рационе по дням (для разнообразия). */
 function newDayState() {
-  return { protein: new Map(), base: new Map(), ings: new Set(), cats: new Set(), processed: 0, kcal: 0, veg: 0, fruit: 0, p: 0, fish: 0 };
+  return { protein: new Map(), base: new Map(), ings: new Set(), cats: new Set(), processed: 0, kcal: 0, veg: 0, fruit: 0, p: 0, f: 0, fib: 0, fish: 0 };
 }
 function bump(map, k) { if (k) map.set(k, (map.get(k) || 0) + 1); }
 const MEATY = new Set(['chicken', 'turkey', 'pork', 'beef', 'offal', 'processed', 'canned_meat', 'semi', 'fish', 'canned_fish', 'seafood', 'surimi']);
@@ -218,7 +218,11 @@ export function generatePlan(input, seed = 1) {
     return s * M.variety;
   };
 
-  /** Сытность и баланс приёма пищи (на стандартную порцию). */
+  /**
+   * Сытность и баланс приёма пищи (на стандартную порцию). Учитывается не только энергия, но и доля жиров,
+   * клетчатка и овощи — и для самого приёма пищи, и для дня в целом (по уже выбранным блюдам дня).
+   */
+  const firstMeal = meals[0], lastMeal = meals[meals.length - 1];
   const nutritionScore = (items, d, meal) => {
     const target = mealTarget(meal, meals);
     let kcal = 0, p = 0, f = 0, fib = 0, veg = 0, fruit = 0;
@@ -234,9 +238,17 @@ export function generatePlan(input, seed = 1) {
     } else {
       s += 0.005 * Math.min(veg + fruit, 200);
     }
-    s += 0.12 * Math.min(fib, 8);
+    // клетчатка: на приём пищи и на день (к последнему приёму пищи день должен набрать ориентир)
+    s += 0.25 * Math.min(fib, 10);
+    if (meal === lastMeal) s -= 0.35 * Math.max(0, 24 - (ds[d].fib + fib));
+    // жиры: ориентир — до 35 % энергии; заметно жирные приёмы пищи и дни штрафуются сильнее
     const fatShare = kcal > 0 ? f * 9 / kcal : 0;
-    if (fatShare > 0.4) s -= 8 * (fatShare - 0.4);
+    s -= 14 * Math.max(0, fatShare - 0.33) + 20 * Math.max(0, fatShare - 0.45);
+    if (meal !== firstMeal) {
+      const dk = ds[d].kcal + kcal;
+      const dayShare = dk > 0 ? (ds[d].f + f) * 9 / dk : 0;
+      s -= 16 * Math.max(0, dayShare - 0.35);
+    }
     return s * M.nutrition;
   };
 
@@ -275,7 +287,7 @@ export function generatePlan(input, seed = 1) {
       st.cats.add(r.category);
       if (r.processed) { st.processed++; }
       if (FISHY.has(r.proteinCls)) st.fish++;
-      st.kcal += kcalOf(r); st.veg += r.vegG || 0; st.fruit += r.fruitG || 0; st.p += r.nutrition.p;
+      st.kcal += kcalOf(r); st.veg += r.vegG || 0; st.fruit += r.fruitG || 0; st.p += r.nutrition.p; st.f += r.nutrition.f; st.fib += r.nutrition.fib || 0;
       if (role !== 'side' && role !== 'extra') catByMealDay[d + i][meal] = r.category;
     }
     if (r.processed) processedUsed += k; // лимит — в днях: заготовка на 2 дня = 2 дня с полуфабрикатом
@@ -308,10 +320,24 @@ export function generatePlan(input, seed = 1) {
     return false;
   });
 
+  // Закреплённые блюда из прошлого меню остаются на своих местах (тот же день периода и приём пищи).
+  for (const pg of input.pinned || []) {
+    const r = ctx.byId.get(pg.recipeId);
+    if (!r || !meals.includes(pg.meal) || pg.day >= days) continue;
+    const k = Math.max(1, Math.min(pg.days || 1, days - pg.day));
+    if (grid[pg.day][pg.meal]?.some((e) => e.recipeId === r.id)) continue;
+    const portions = portionsFor(settings, pg.meal);
+    if (portions <= 0) continue;
+    place(pg.day, pg.meal, r, pg.role, portions, k, `p${uid + 1}`);
+    for (let i = 0; i < k; i++) grid[pg.day + i][pg.meal].at(-1).pinned = true;
+  }
+
   const problems = [];
   for (let d = 0; d < days; d++) {
     for (const meal of meals) {
-      if (grid[d][meal]) continue;
+      // Приём пищи уже заполнен (в том числе закреплённым блюдом) — не трогаем; если закреплено только дополнение, подбираем основное.
+      const pinnedExtra = grid[d][meal]?.length && grid[d][meal].every((e) => e.role === 'extra');
+      if (grid[d][meal] && !pinnedExtra) continue;
       const portions = portionsFor(settings, meal);
       if (portions <= 0) continue;
       const c = candidatesFor(meal, ctx);
@@ -355,13 +381,17 @@ export function generatePlan(input, seed = 1) {
       const veg = best.items.reduce((a, r) => a + (r.vegG || 0) + (r.fruitG || 0), 0);
       const lowEnergy = kcal < 0.82 * target;
       const lowVeg = M.extras === 'full' && (meal === 'lunch' || meal === 'dinner') && veg < 60 && ds[d].veg < (meal === 'dinner' ? 220 : 120);
-      if ((lowEnergy || lowVeg) && c.extras.length) {
+      const fibNow = ds[d].fib; // уже с выбранными блюдами этого приёма пищи
+      const lowFib = M.extras !== 'energy' && meal === lastMeal && fibNow < 20;
+      if ((lowEnergy || lowVeg || lowFib) && c.extras.length && !pinnedExtra) {
         let ex = null;
         for (const r of c.extras) {
           if (best.items.includes(r)) continue;
           if (r.processed && (processedUsed >= processedLimit || ds[d].processed > 0)) continue;
+          const fs = kcalOf(r) > 0 ? r.nutrition.f * 9 / kcalOf(r) : 0;
           const s = itemScore(r, d, portions, 1) + varietyScore([r], d, meal, 1) * 0.5
-            + 0.01 * Math.min((r.vegG || 0) + (r.fruitG || 0), 250) + (lowEnergy ? 0.004 * Math.min(kcalOf(r), target - kcal) : 0) + rnd() * 0.8;
+            + 0.01 * Math.min((r.vegG || 0) + (r.fruitG || 0), 250) + (lowEnergy ? 0.004 * Math.min(kcalOf(r), target - kcal) : 0)
+            + 0.3 * Math.min(r.nutrition.fib || 0, 6) - 6 * Math.max(0, fs - 0.4) + rnd() * 0.8;
           if (!ex || s > ex.s) ex = { s, r };
         }
         if (ex) place(d, meal, ex.r, 'extra', portions, 1, gid + 'x');
@@ -434,6 +464,65 @@ export function applyReplacement(plan, groupId, newRecipeId, ctx) {
   copy.updatedAt = new Date().toISOString();
   fitEnergy(copy, ctx);
   return copy;
+}
+
+/** Закреплённые группы блюд текущего меню — чтобы сохранить их при повторной генерации. */
+export function pinnedGroups(plan) {
+  if (!plan) return [];
+  return groupsOf(plan).filter((g) => g.entries.some(({ e }) => e.pinned))
+    .map((g) => ({ day: g.startDay, meal: g.meal, recipeId: g.recipeId, role: g.role, days: g.entries.length }));
+}
+
+/** Закрепить или открепить блюдо (всю группу, если оно готовится на несколько дней). */
+export function setPinned(plan, groupId, on) {
+  const copy = JSON.parse(JSON.stringify(plan));
+  for (const day of copy.days) for (const es of Object.values(day.meals)) for (const e of es) {
+    if (e.groupId === groupId || e.groupId.startsWith(groupId + '-')) { if (on) e.pinned = true; else delete e.pinned; }
+  }
+  return copy;
+}
+
+/** Убрать блюдо из меню (все дни заготовки). Порции оставшихся блюд пересчитываются. */
+export function removeGroup(plan, groupId, ctx) {
+  const copy = JSON.parse(JSON.stringify(plan));
+  for (const day of copy.days) for (const [m, es] of Object.entries(day.meals)) {
+    day.meals[m] = es.filter((e) => e.groupId !== groupId && !e.groupId.startsWith(groupId + '-'));
+  }
+  copy.updatedAt = new Date().toISOString();
+  fitEnergy(copy, ctx);
+  return copy;
+}
+
+/**
+ * Добавить блюдо в приём пищи вручную. Если в приёме уже есть блюда, новое становится дополнением
+ * (гарнир — гарниром); порции считаются по тем же правилам, что и при составлении меню.
+ */
+export function addDish(plan, dayIndex, meal, recipeId, ctx) {
+  const copy = JSON.parse(JSON.stringify(plan));
+  const r = ctx.byId.get(recipeId);
+  const day = copy.days[dayIndex];
+  if (!r || !day) return copy;
+  const es = day.meals[meal] || (day.meals[meal] = []);
+  const portions = portionsFor(ctx.settings, meal);
+  const role = r.role === 'side' ? 'side' : es.length ? 'extra' : r.role === 'main' ? 'main' : r.role;
+  const id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  es.push({ uid: id, recipeId, role, cook: true, portions, servings: portions, base: portions, scale: 1, groupId: id, batchDays: 1, batchIndex: 0, manual: true });
+  copy.updatedAt = new Date().toISOString();
+  fitEnergy(copy, ctx);
+  return copy;
+}
+
+/** Проблемы приёма пищи после ручных изменений: блюдо нарушает ограничения, приём пищи пуст. */
+export function mealIssues(es, ctx) {
+  const out = [];
+  if (!es?.length) { out.push('нет блюда'); return out; }
+  for (const e of es) {
+    const r = ctx.byId.get(e.recipeId);
+    if (!r) continue;
+    const chk = checkRecipe(r, ctx.settings, ctx.prefs);
+    if (!chk.ok) out.push(`«${r.name}»: ${chk.reasons[0].toLowerCase()}`);
+  }
+  return out;
 }
 
 /**
@@ -557,6 +646,7 @@ export function optimizeBudget(plan, ctx, maxSteps = 80) {
     for (const g of groups) {
       const oldR = ctx.byId.get(g.recipeId);
       if (!oldR) continue;
+      if (g.entries.some(({ e }) => e.pinned)) continue; // закреплённое блюдо не меняем ради экономии
       const P = g.entries.reduce((s, x) => s + (x.e.servings || 0), 0);
       const tmp = new Map(curCost.needs);
       addRecipe(tmp, oldR, P, -1);

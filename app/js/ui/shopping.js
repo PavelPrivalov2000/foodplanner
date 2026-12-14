@@ -2,41 +2,73 @@
 import { CHAINS } from '../core/constants.js';
 import { compareStores } from '../core/shopping.js';
 import { quoteOffer } from '../core/pricing.js';
-import { priceInfo, empty, backHeader, priceUpdateNotes } from './components.js';
+import { empty, backHeader, priceUpdateNotes, priceStatus, costText, refineLink, storeBadge } from './components.js';
 import { esc, icon, money, qty, unitName, plural, uid, fullDate } from './util.js';
+
+/** Что взять с полки: «2 × 900 г», «900 г + 450 г», «1,2 кг». */
+export function buyText(l) {
+  const q = l.quote;
+  if (!q) return '';
+  if (q.offer.isWeighted) return qty(q.buyAmount, 'g');
+  const parts = q.parts || [{ offer: q.offer, packs: q.packs }];
+  return parts.map((x) => `${x.packs > 1 ? `${x.packs} × ` : ''}${qty(x.offer.packValue, x.offer.packUnit)}`).join(' + ');
+}
 
 function packText(l) {
   const q = l.quote;
   if (!q) return '';
   if (q.offer.isWeighted) return `${qty(q.buyAmount, 'g')} × ${money(q.packPrice, true)}/кг`;
-  return `${q.packs} ${plural(q.packs, 'упаковка', 'упаковки', 'упаковок')} × ${qty(q.offer.packValue, q.offer.packUnit)} по ${money(q.packPrice, true)}`;
+  const parts = q.parts || [{ offer: q.offer, packs: q.packs }];
+  return parts.map((x) => `${x.packs} ${plural(x.packs, 'упаковка', 'упаковки', 'упаковок')} × ${qty(x.offer.packValue, x.offer.packUnit)} по ${money(x.offer.price, true)}`).join(' + ');
 }
 
-function leftoverText(l) {
-  const q = l.quote;
-  if (!q || l.leftover <= 0.5) return '';
-  return `останется ${qty(l.leftover, q.offer.packUnit)}`;
+function unitPrice(o) {
+  if (o.isWeighted) return `${money(o.ppu ?? o.price, true)}/кг`;
+  if (o.packUnit === 'pcs') return `${money(o.price / o.packValue, true)}/шт`;
+  return `${money(o.price / o.packValue * 1000, true)}/${o.packUnit === 'ml' ? 'л' : 'кг'}`;
 }
 
 function lineRow(app, l) {
   const checked = !!app.state.shopping.checked[l.ingId];
+  const open = app.ui.slOpen?.has(l.ingId);
   const q = l.quote;
-  const stale = l.freshness && l.freshness.level !== 'fresh';
-  return `<div class="sl-row ${checked ? 'done' : ''}">
-    <button class="check ${checked ? 'on' : ''}" data-action="toggleCheck" data-id="${l.ingId}" aria-pressed="${checked}" aria-label="Куплено: ${esc(l.name)}">${icon('check')}</button>
-    <div class="sl-main">
-      <div class="sl-top"><span class="sl-name">${esc(l.name)}</span><b class="sl-cost">${money(l.cost, true)}</b></div>
-      <div class="sl-pack">${packText(l)}</div>
-      <div class="sl-meta">
-        <span>нужно ${qty(l.need, l.unit)}</span>
-        ${l.fromPantry > 0 ? `<span>дома ${qty(l.fromPantry, l.unit)}</span>` : ''}
-        ${leftoverText(l) ? `<span>${leftoverText(l)}</span>` : ''}
-        <span class="badge chain">${esc(l.chain)}</span>
-        ${q.offer.source === 'manual' ? '<span class="badge soft">ваша цена</span>' : ''}
-        ${stale ? `<span class="badge warnb">${icon('warn')}${esc(l.freshness.label)}</span>` : ''}
-      </div>
-      <div class="sl-prod tiny muted">${esc(q.offer.name)}${q.offer.url ? ` · <a href="${esc(q.offer.url)}" target="_blank" rel="noopener">источник ${icon('link')}</a>` : ''}</div>
-    </div></div>`;
+  const offers = q.parts ? q.parts.map((x) => x.offer) : [q.offer];
+  return `<div class="sl-item ${checked ? 'done' : ''}" data-k="sl-${l.ingId}">
+    <div class="sl-row">
+      <button class="check ${checked ? 'on' : ''}" data-action="toggleCheck" data-id="${l.ingId}" aria-pressed="${checked}" aria-label="Куплено: ${esc(l.name)}">${icon('check')}</button>
+      <button class="sl-main" data-action="slExpand" data-id="${l.ingId}" aria-expanded="${!!open}">
+        <span class="sl-name">${esc(l.name)}</span>
+        <span class="sl-sub">${buyText(l)}${q.parts ? ' <span class="badge soft">2 фасовки</span>' : ''} · ${storeBadge(app, l.chain, 'xs')}<span class="sl-chain">${esc(l.chain)}</span>${q.offer.source === 'manual' ? ' · ваша цена' : ''}</span>
+      </button>
+      <b class="sl-cost">${money(l.cost)}</b>
+    </div>
+    ${open ? `<div class="sl-more">
+      ${offers.map((o) => `<div><b>${esc(o.name)}</b></div>`).join('')}
+      <div class="kv"><span>Покупка</span><b>${packText(l)}</b></div>
+      ${q.parts ? '<p class="tiny muted">Две разные фасовки вместе дешевле, чем несколько одинаковых.</p>' : ''}
+      <div class="kv"><span>Цена за единицу</span><b>${offers.map(unitPrice).join(' и ')}</b></div>
+      <div class="kv"><span>Нужно по рецептам</span><b>${qty(l.exactNeed ?? l.need, l.unit)}${l.exactNeed ? ` → ${qty(l.need, l.unit)}` : ''}</b></div>
+      ${l.fromPantry > 0 ? `<div class="kv"><span>Есть дома</span><b>${qty(l.fromPantry, l.unit)}</b></div>` : ''}
+      ${l.leftover > 0.5 ? `<div class="kv"><span>Останется</span><b>${qty(l.leftover, q.offer.packUnit)}</b></div>` : ''}
+      <div class="kv"><span>Цена от</span><b>${q.offer.date ? fullDate(q.offer.date) : 'дата неизвестна'}${l.freshness && l.freshness.level !== 'fresh' ? ` (${esc(l.freshness.label)})` : ''}</b></div>
+      <div class="row gap wrap mt-s">${q.offer.url ? `<a class="btn small ghost" href="${esc(q.offer.url)}" target="_blank" rel="noopener">${icon('link')} Источник</a>` : ''}
+        <button class="btn small ghost" data-action="manualPriceOpen" data-ing="${l.ingId}">${icon('edit')} Своя цена</button></div>
+    </div>` : ''}
+  </div>`;
+}
+
+/** Раздел «Нет цены»: свёрнут в одну строку, внутри — список и переход к быстрому вводу. */
+function unknownSection(app, list) {
+  if (!list.unknown.length) return '';
+  const n = list.unknown.length;
+  return `<details class="card unknown-card" data-keep="sl-unknown" ${app.ui.open?.has('sl-unknown') ? 'open' : ''}>
+    <summary><span>${icon('tag')} Без цены: ${n} ${plural(n, 'продукт', 'продукта', 'продуктов')}</span>${icon('chevron', 'chev')}</summary>
+    <p class="hint">Их стоимость не входит в сумму — итог будет больше.</p>
+    ${list.unknown.map((l) => `<div class="unk-row"><div><b>${esc(l.name)}</b><div class="tiny muted">нужно ${qty(l.toBuy, l.unit)}</div></div>
+      <div class="row gap"><button class="btn small light" data-action="manualPriceOpen" data-ing="${l.ingId}">Цена</button>
+      <button class="btn small ghost" data-action="markHome" data-ing="${l.ingId}">Есть дома</button></div></div>`).join('')}
+    <a class="btn light mt-s" href="#/missing">Заполнить все цены</a>
+  </details>`;
 }
 
 export function renderList(app) {
@@ -47,7 +79,7 @@ export function renderList(app) {
   const chains = ctx.costCtx.chains;
   const mode = st.shopping.mode;
   const checkedN = list.buy.filter((l) => st.shopping.checked[l.ingId]).length;
-  const byStore = app.ui.shoppingGroup === 'store';
+  const byStore = app.ui.shoppingGroup !== 'group';
   const groups = new Map();
   for (const l of list.buy) {
     const k = byStore ? l.chain : (l.group || 'Прочее');
@@ -55,40 +87,34 @@ export function renderList(app) {
     groups.get(k).push(l);
   }
   const sortedGroups = [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ru'));
+  const budget = st.settings.budget;
   return `<div class="page shopping">
     <header class="page-head"><div><div class="kicker">${st.plan.daysCount} ${plural(st.plan.daysCount, 'день', 'дня', 'дней')} · куплено ${checkedN} из ${list.buy.length}</div><h1>Покупки</h1></div>
       <button class="icon-btn" data-action="copyList" aria-label="Скопировать список" title="Скопировать список">${icon('copy')}</button></header>
+    ${priceStatus(app)}
     ${priceUpdateNotes(app)}
 
-    <div class="seg mode-seg">
-      <label class="seg-item"><input type="radio" name="mode" ${mode === 'cheapest' ? 'checked' : ''} data-action="setShopMode" data-mode="cheapest"><span>Выгодный микс</span></label>
-      <label class="seg-item"><input type="radio" name="mode" ${mode === 'single' ? 'checked' : ''} data-action="setShopMode" data-mode="single"><span>Один магазин</span></label>
-    </div>
-    ${mode === 'single' ? `<select data-change="shopChain" class="mt-s">${chains.map((c) => `<option ${c === ctx.costCtx.chain ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : `<p class="hint">Каждый продукт — в магазине, где он обходится дешевле всего: ${chains.map(esc).join(', ')}.</p>`}
-
     <div class="card total-card">
-      <div class="row-between"><span>${list.unknown.length ? 'Известная сумма' : 'Итого'}</span><b class="total">${money(list.knownTotal)}${list.unknown.length ? ' + ?' : ''}</b></div>
-      ${list.unknown.length ? `<p class="warn-text small">Ещё ${list.unknown.length} ${plural(list.unknown.length, 'продукт', 'продукта', 'продуктов')} без подтверждённой цены — полная сумма неизвестна.</p>` : ''}
-      ${st.settings.budget ? `<p class="small muted">Бюджет: ${money(st.settings.budget)}${!list.unknown.length ? (list.knownTotal <= st.settings.budget ? ' — укладываемся' : ` — не хватает ${money(list.knownTotal - st.settings.budget)}`) : ''}</p>` : ''}
-      <p class="hint">Количество округлено до целых упаковок; развесные товары — с шагом 100 г.</p>
+      <div class="row-between"><span>Итого</span><b class="total">${costText(list.knownTotal, list.unknown.length)}</b></div>
+      ${list.unknown.length || budget ? `<div class="row-between small">${budget ? `<span class="${list.knownTotal > budget ? 'warn-text' : 'muted'}">Бюджет ${money(budget)}${list.knownTotal > budget ? ` · дороже на ${money(list.knownTotal - budget)}` : ''}</span>` : '<span></span>'}${refineLink(list.unknown.length)}</div>` : ''}
+      <div class="seg mode-seg mt-s">
+        <label class="seg-item"><input type="radio" name="mode" ${mode === 'cheapest' ? 'checked' : ''} data-action="setShopMode" data-mode="cheapest"><span>Где дешевле</span></label>
+        <label class="seg-item"><input type="radio" name="mode" ${mode === 'single' ? 'checked' : ''} data-action="setShopMode" data-mode="single"><span>Один магазин</span></label>
+      </div>
+      ${mode === 'single' ? `<select data-change="shopChain" class="mt-s" aria-label="Магазин">${chains.map((c) => `<option ${c === ctx.costCtx.chain ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>` : `<p class="hint">Каждый продукт — там, где дешевле: ${chains.map(esc).join(', ')}.</p>`}
     </div>
-    ${priceInfo(app, { compact: true })}
-    ${list.stale.length ? `<div class="note warn">${icon('warn')}<span>У ${list.stale.length} ${plural(list.stale.length, 'позиции', 'позиций', 'позиций')} цена старше 7 дней — суммы могут отличаться от магазина.</span></div>` : ''}
 
-    ${list.unknown.length ? `<section class="card unknown-card"><div class="row-between"><h3>${icon('warn')} Нет цены</h3><a class="btn small light" href="#/missing">Заполнить все</a></div>
-      ${list.unknown.map((l) => `<div class="unk-row"><div><b>${esc(l.name)}</b><div class="tiny muted">нужно ${qty(l.toBuy, l.unit)} · ${esc(l.reason)}</div></div>
-        <div class="row gap"><button class="btn small light" data-action="manualPriceOpen" data-ing="${l.ingId}">Указать цену</button>
-        <button class="btn small ghost" data-action="markHome" data-ing="${l.ingId}">Есть дома</button></div></div>`).join('')}</section>` : ''}
+    ${unknownSection(app, list)}
 
     <div class="row-between mt"><h3>К покупке</h3>
       <div class="seg tiny-seg">
-        <label class="seg-item"><input type="radio" name="grp" ${!byStore ? 'checked' : ''} data-action="shopGroup" data-g="group"><span>По отделам</span></label>
-        <label class="seg-item"><input type="radio" name="grp" ${byStore ? 'checked' : ''} data-action="shopGroup" data-g="store"><span>По магазинам</span></label></div></div>
-    ${sortedGroups.map(([g, ls]) => `<section class="sl-group"><div class="sl-gh">${esc(g)}${byStore ? ` · ${money(ls.reduce((s, l) => s + l.cost, 0))}` : ''}</div>
+        <label class="seg-item"><input type="radio" name="grp" ${byStore ? 'checked' : ''} data-action="shopGroup" data-g="store"><span>По магазинам</span></label>
+        <label class="seg-item"><input type="radio" name="grp" ${!byStore ? 'checked' : ''} data-action="shopGroup" data-g="group"><span>По отделам</span></label></div></div>
+    ${sortedGroups.map(([g, ls]) => `<section class="sl-group" data-k="slg-${esc(g)}"><div class="sl-gh">${byStore ? storeBadge(app, g, 'xs') : ''}<span>${esc(g)}</span><span class="sl-gsum">${money(ls.reduce((s, l) => s + l.cost, 0))}</span></div>
       <div class="card sl-card">${ls.map((l) => lineRow(app, l)).join('')}</div></section>`).join('')}
 
-    ${list.home.length ? `<section class="sl-group"><div class="sl-gh">Есть дома — покупать не нужно</div><div class="card sl-card">
-      ${list.home.map((l) => `<div class="sl-row home"><span class="check on static">${icon('check')}</span><div class="sl-main"><div class="sl-top"><span class="sl-name">${esc(l.name)}</span><span class="muted small">${l.staple ? 'по вкусу' : qty(l.need, l.unit)}</span></div></div></div>`).join('')}</div></section>` : ''}
+    ${list.home.length ? `<details class="sl-group home-group" data-keep="sl-home" ${app.ui.open?.has('sl-home') ? 'open' : ''}><summary class="sl-gh">Есть дома: ${list.home.length} ${icon('chevron', 'chev')}</summary><div class="card sl-card">
+      ${list.home.map((l) => `<div class="sl-row home"><span class="check on static">${icon('check')}</span><span class="sl-name">${esc(l.name)}</span><span class="muted small">${l.staple ? 'по вкусу' : qty(l.need, l.unit)}</span></div>`).join('')}</div></details>` : ''}
 
     <div class="row gap wrap center mt">
       <a class="btn light" href="#/compare">${icon('scale')} Сравнить магазины</a>
@@ -115,24 +141,24 @@ export function renderCompare(app) {
   }).filter((r) => cmp.rows.some((c) => r[c.chain] && r[c.chain].status !== 'home'));
   return `<div class="page">
     ${backHeader('Где дешевле', '#/shopping')}
-    <p class="muted">Полная корзина по текущему меню в каждом магазине и в режиме «выгодный микс». Суммы — только по подтверждённым ценам.</p>
-    ${priceInfo(app, { compact: true })}
+    ${priceStatus(app)}
+    <p class="muted small">Вся корзина текущего меню в каждом магазине.</p>
     <div class="cmp-list">
       ${cmp.rows.sort((a, b) => a.total - b.total).map((r) => `
         <div class="card cmp ${best && r.chain === best.chain ? 'best' : ''} ${mode === 'single' && ctx.costCtx.chain === r.chain ? 'current' : ''}">
-          <div class="row-between"><b class="cmp-name">${esc(r.chain)}</b><b class="cmp-sum">${money(r.total)}${r.complete ? '' : ' + ?'}</b></div>
-          <div class="small ${r.complete ? 'ok-text' : 'warn-text'}">${r.complete ? '✓ Есть цены на всё' : `Нет цен на ${r.unknown} ${plural(r.unknown, 'позицию', 'позиции', 'позиций')} — сумма неполная`}</div>
+          <div class="row-between"><b class="cmp-name">${storeBadge(app, r.chain, 'xs')} ${esc(r.chain)}</b><b class="cmp-sum">${costText(r.total, r.unknown)}</b></div>
+          <div class="small ${r.complete ? 'ok-text' : 'muted'}">${r.complete ? '✓ Есть цены на всё' : `Нет цен на ${r.unknown} ${plural(r.unknown, 'позицию', 'позиции', 'позиций')}`}</div>
           ${best && r.chain === best.chain ? '<span class="badge">дешевле всех среди полных корзин</span>' : ''}
           <button class="btn small ${mode === 'single' && ctx.costCtx.chain === r.chain ? 'primary' : 'light'} mt-s" data-action="buyAt" data-chain="${esc(r.chain)}">${mode === 'single' && ctx.costCtx.chain === r.chain ? 'Выбрано' : 'Покупать здесь'}</button>
         </div>`).join('')}
       <div class="card cmp mix ${mode === 'cheapest' ? 'current' : ''}">
-        <div class="row-between"><b class="cmp-name">Выгодный микс</b><b class="cmp-sum">${money(cmp.mix.total)}${cmp.mix.complete ? '' : ' + ?'}</b></div>
+        <div class="row-between"><b class="cmp-name">Где дешевле (несколько магазинов)</b><b class="cmp-sum">${costText(cmp.mix.total, cmp.mix.unknown)}</b></div>
         <div class="small muted">${Object.entries(cmp.mix.byChain).map(([c, v]) => `${esc(c)}: ${money(v)}`).join(' · ')}</div>
         ${cmp.mix.complete ? '' : `<div class="small warn-text">Без цены: ${cmp.mix.unknown}</div>`}
         <button class="btn small ${mode === 'cheapest' ? 'primary' : 'light'} mt-s" data-action="setShopMode" data-mode="cheapest">${mode === 'cheapest' ? 'Выбрано' : 'Покупать так'}</button>
       </div>
     </div>
-    ${complete.length < cmp.rows.length ? '<p class="hint">Сравнивать суммы корректно только у полных корзин: где не хватает цен, итог занижен.</p>' : ''}
+    ${complete.length < cmp.rows.length ? '<p class="hint">Где не хватает цен, сумма неполная («от …») — сравнивайте её осторожно.</p>' : ''}
     <details class="card mt" data-keep="cmp-items" ${app.ui.open?.has('cmp-items') ? 'open' : ''}><summary>По позициям ${icon('chevron', 'chev')}</summary>
       <div class="table-wrap"><table class="cmp-table"><thead><tr><th>Продукт</th>${cmp.rows.map((r) => `<th>${esc(r.chain)}</th>`).join('')}</tr></thead>
       <tbody>${perItem.map((row) => {
@@ -146,6 +172,36 @@ export function renderCompare(app) {
         }).join('')}</tr>`;
       }).join('')}</tbody></table></div></details>
   </div>`;
+}
+
+// ── Сведения о ценах и о продуктах без цены ───────────────────────────────
+export function openPriceInfo(app) {
+  const db = app.prices();
+  const meta = db ? app.index().meta : null;
+  const imp = app.state.priceUpdate?.importedAt;
+  app.openSheet(`<h3 class="sheet-title">Цены</h3>
+    ${db ? `<div class="price-status">
+      <div class="ps-row"><span>Источник</span><b><a href="${esc(db.sourceUrl || 'https://shopoclick.ru')}" target="_blank" rel="noopener">${esc(db.attribution || 'Шопоклик')}</a></b></div>
+      <div class="ps-row"><span>Цены на дату</span><b>${meta.latestDate ? fullDate(meta.latestDate) : 'неизвестно'}</b></div>
+      ${imp ? `<div class="ps-row"><span>Загружено на устройство</span><b>${new Date(imp).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</b></div>` : ''}
+      <div class="ps-row"><span>Обновление</span><b>${app.autoPrices() ? 'автоматическое' : 'ручное (импорт файла)'}</b></div>
+      <div class="ps-row"><span>Цен в базе</span><b>${db.offers.length}, сетей: ${app.index().chains().length}</b></div></div>
+      <p class="hint">Цены — по данным источника на дату выгрузки и могут отличаться от цен в магазине. Дата каждой цены — в списке покупок при нажатии на товар.</p>`
+    : '<p>База цен не загружена, поэтому стоимость не считается. Загрузите файл базы или введите цены вручную.</p>'}
+    <div class="row gap wrap mt">
+      <label class="btn primary file-btn">${icon('upload')} Импорт базы цен<input type="file" accept=".json,application/json" data-change="importPrices" hidden></label>
+      <a class="btn light" href="#/missing">Недостающие цены</a>
+    </div>`);
+}
+
+export function openUnknown(app) {
+  const list = app.shoppingList();
+  const n = list.unknown.length;
+  app.openSheet(`<h3 class="sheet-title">Сумма неполная</h3>
+    <p>У ${n} ${plural(n, 'продукта', 'продуктов', 'продуктов')} нет цены в выбранных магазинах, поэтому показана сумма «от» — реальная будет больше. Укажите цены или отметьте, что продукт есть дома.</p>
+    ${list.unknown.map((l) => `<div class="unk-row"><div><b>${esc(l.name)}</b><div class="tiny muted">нужно ${qty(l.toBuy, l.unit)}</div></div>
+      <button class="btn small ghost" data-action="markHome" data-ing="${l.ingId}">Есть дома</button></div>`).join('')}
+    <div class="row gap end mt"><a class="btn primary" href="#/missing">Указать цены</a></div>`);
 }
 
 // ── Ручная цена ────────────────────────────────────────────────────────────
@@ -214,6 +270,13 @@ export const actions = {
   resetChecks(app) { app.commit((s) => { s.shopping.checked = {}; }); app.toast('Отметки сброшены'); },
   setShopMode(app, ds) { app.commit((s) => { s.shopping.mode = ds.mode; }); },
   shopGroup(app, ds) { app.ui.shoppingGroup = ds.g; app.render(); },
+  slExpand(app, ds) {
+    app.ui.slOpen ||= new Set();
+    if (app.ui.slOpen.has(ds.id)) app.ui.slOpen.delete(ds.id); else app.ui.slOpen.add(ds.id);
+    app.render();
+  },
+  priceInfoOpen(app) { openPriceInfo(app); },
+  unknownOpen(app) { openUnknown(app); },
   buyAt(app, ds) { app.commit((s) => { s.shopping.mode = 'single'; s.shopping.chain = ds.chain; }); app.toast(`Покупки: только «${ds.chain}»`); },
   manualPriceOpen(app, ds) { openManualPrice(app, { ingId: ds.ing, editId: ds.edit || null }); },
   markHome(app, ds) {
@@ -221,11 +284,12 @@ export const actions = {
       const p = s.pantry.find((x) => x.ingId === ds.ing);
       if (p) p.unlimited = true; else s.pantry.push({ ingId: ds.ing, qty: 0, unlimited: true });
     });
-    app.toast('Отмечено как «есть дома». Изменить можно в разделе «Запасы»');
+    app.closeSheet();
+    app.toast('Отмечено: есть дома. Изменить — в разделе «Запасы»');
   },
   async copyList(app) {
     const list = app.shoppingList();
-    const lines = list.buy.map((l) => `${app.state.shopping.checked[l.ingId] ? '☑' : '☐'} ${l.name} — ${packText(l)} — ${l.chain} — ${money(l.cost, true)}`);
+    const lines = list.buy.map((l) => `${app.state.shopping.checked[l.ingId] ? '☑' : '☐'} ${l.name} — ${buyText(l)} — ${l.chain} — ${money(l.cost, true)}`);
     if (list.unknown.length) lines.push('', 'Без цены:', ...list.unknown.map((l) => `☐ ${l.name} — ${qty(l.toBuy, l.unit)}`));
     lines.push('', `Итого известно: ${money(list.knownTotal)}${list.unknown.length ? ' + позиции без цены' : ''}`);
     const text = `Список покупок\n\n${lines.join('\n')}`;

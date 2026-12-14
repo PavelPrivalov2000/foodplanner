@@ -1,89 +1,107 @@
 // Настройки: все параметры мастера, цены (источник, импорт, ручные цены), данные (экспорт/импорт/сброс).
 import { sectionCard } from './forms.js';
-import { priceInfo } from './components.js';
+import { freshness } from '../core/pricing.js';
 import { openManualPrice } from './shopping.js';
 import { normalizePriceDb } from '../core/pricing.js';
 import { checkBase, requiredProductKeys, newerBase } from '../core/priceupdate.js';
 import { exportJson, parseImport, PRICES_PREV_KEY } from '../core/store.js';
 import { esc, icon, money, qty, fullDate, plural } from './util.js';
 
-const KEYS = ['place', 'family', 'period', 'budget', 'meals', 'restrictions', 'complexity', 'equipment', 'batch'];
+const MAIN = ['family', 'period', 'budget', 'meals', 'place'];
+const MORE = ['restrictions', 'complexity', 'equipment', 'batch'];
 
 export function render(app) {
   const db = app.prices();
   const mp = app.state.manualPrices;
-  const coverage = db ? coverageInfo(app) : null;
   return `<div class="page settings">
     <header class="page-head"><h1>Настройки</h1></header>
-    ${!app.state.onboarded ? '<div class="note info">Мастер первого запуска ещё не пройден. <a href="#/setup">Продолжить</a></div>' : ''}
-    ${app.planOutdated() ? `<div class="note info row-between">${icon('refresh')}<span>Параметры изменились. Пересоздайте меню, чтобы учесть их.</span><button class="btn small primary" data-action="generate">Пересоздать</button></div>` : ''}
+    ${!app.state.onboarded ? '<div class="note info">Настройка ещё не закончена. <a href="#/setup">Продолжить</a></div>' : ''}
+    ${app.planOutdated() ? `<div class="note info row-between">${icon('refresh')}<span>Параметры изменились.</span><button class="btn small primary" data-action="generate">Обновить меню</button></div>` : ''}
     <div class="settings-grid">
       <div>
         <h2 class="sec-h">Меню и семья</h2>
-        ${KEYS.map((k) => sectionCard(app, k)).join('')}
-        <button class="btn ghost mt-s" data-action="startWizard">Пройти мастер настройки заново</button>
+        ${MAIN.map((k) => sectionCard(app, k)).join('')}
+        <details class="more-block" data-keep="set-more" ${app.ui.open?.has('set-more') ? 'open' : ''}>
+          <summary class="sec-h">Ограничения, сложность, техника ${icon('chevron', 'chev')}</summary>
+          ${MORE.map((k) => sectionCard(app, k)).join('')}
+          <button class="btn ghost mt-s" data-action="startWizard">Пройти настройку заново</button>
+        </details>
       </div>
       <div>
         <h2 class="sec-h">Цены</h2>
-        <details class="card section" data-keep="prices" ${app.ui.open?.has('prices') ? 'open' : ''}>
-          <summary><span class="sec-ic">${icon('tag')}</span><span class="sec-t">База цен</span>${icon('chevron', 'chev')}</summary>
-          <div class="sec-body">
-            ${priceInfo(app)}
-            ${priceStatus(app)}
-            ${db ? `<p class="small">Предложений: ${db.offers.length}. Сети: ${app.index().chains().map(esc).join(', ')}.</p>
-              <p class="small">Продуктов из справочника с ценами: ${coverage.withPrice} из ${coverage.total}. <a href="#/missing">Недостающие цены</a></p>` : ''}
-            <div class="row gap wrap">
-              <button class="btn light" data-action="checkPrices">${icon('refresh')} Проверить обновления</button>
-              ${app.priceUpdateAvailable ? `<button class="btn primary" data-action="applyPriceUpdate">${icon('download')} Загрузить базу от ${fullDate(app.priceUpdateAvailable.generatedAt)}</button>` : ''}
-              ${app.hasPrevPrices() ? '<button class="btn ghost" data-action="revertPrevPrices">Вернуть предыдущую базу</button>' : ''}
-            </div>
-            ${channelForm(app)}
-            <p class="hint mt-s">Можно также загрузить файл базы вручную (prices.json из модуля сбора или из закрытого репозитория).</p>
-            <div class="row gap wrap">
-              <label class="btn light file-btn">${icon('upload')} Импорт базы цен<input type="file" accept=".json,application/json" data-change="importPrices" hidden></label>
-              ${app.activeIsImported() && app.data.basePrices ? '<button class="btn ghost" data-action="revertPrices">Вернуть встроенную базу</button>' : ''}
-            </div>
-          </div>
-        </details>
+        ${pricesCard(app, db)}
         <details class="card section" data-keep="manual" ${app.ui.open?.has('manual') ? 'open' : ''}>
-          <summary><span class="sec-ic">${icon('edit')}</span><span class="sec-t">Мои цены</span><span class="muted">${mp.length}</span>${icon('chevron', 'chev')}</summary>
+          <summary><span class="sec-ic">${icon('edit')}</span><span class="sec-t">Мои цены</span><span class="sec-v">${mp.length || 'нет'}</span>${icon('chevron', 'chev')}</summary>
           <div class="sec-body">
-            <p class="hint">Свои цены (из чека или с ценника) заменяют данные базы в указанном магазине и сохраняются при обновлении базы.
-              Быстрый ввод сразу нескольких цен и выбор «моя цена / цена магазина» — на экране <a href="#/missing">«Недостающие цены»</a>.</p>
+            <p class="hint">Цены из чека или с ценника. Заменяют цену базы в этом магазине и сохраняются при её обновлении.</p>
             ${mp.map((m) => { const ing = app.data.ingMap.get(m.ingId); return `<div class="mp-row">
               <div><b>${esc(ing?.name || m.ingId)}</b> · ${esc(m.chain)}<div class="tiny muted">${m.isWeighted ? `${money(m.price, true)}/кг` : `${money(m.price, true)} за ${qty(m.packValue, m.packUnit)}`} · ${fullDate(m.date)}</div></div>
-              <button class="icon-btn sm" data-action="manualPriceOpen" data-edit="${m.id}" aria-label="Изменить">${icon('edit')}</button></div>`; }).join('') || '<p class="muted small">Пока нет.</p>'}
-            <button class="btn light mt-s" data-action="manualPriceOpen">${icon('plus')} Добавить цену</button>
+              <button class="icon-btn sm" data-action="manualPriceOpen" data-edit="${m.id}" aria-label="Изменить">${icon('edit')}</button></div>`; }).join('')}
+            <div class="row gap wrap mt-s"><button class="btn light" data-action="manualPriceOpen">${icon('plus')} Добавить цену</button><a class="btn ghost" href="#/missing">Ввести несколько</a></div>
           </div>
         </details>
 
         <h2 class="sec-h">Данные</h2>
         <div class="card section"><div class="sec-body">
-          <p class="hint">Всё хранится только на этом устройстве, в браузере, и привязано к адресу <b>${esc(location.origin)}</b>. Другой адрес (например, 127.0.0.1 вместо localhost) или другой браузер — это отдельное хранилище: перенесите данные экспортом и импортом.</p>
-          ${hasPreImport() ? `<div class="note info">${icon('undo')}<span>Сохранены данные, которые были до последнего импорта (${esc(preImportDate())}). <button class="link-btn" data-action="restorePreImport">Вернуть их</button></span></div>` : ''}
-          <p class="hint">Перенос на другое устройство (например, с Mac на iPhone): «Экспорт в файл» здесь → отправьте файл на телефон (AirDrop, почта) →
-            в приложении на телефоне «Импорт из файла». В файл входят настройки, вкусы, меню, запасы, свои цены и рабочая база цен.
-            На iPhone импортируйте в приложении, открытом с главного экрана: у него своё хранилище, отдельное от Safari.</p>
-          <label class="switch-row small"><span class="lbl">Включить в файл базу цен (≈ ${db ? Math.round(JSON.stringify(db).length / 1024) : 0} КБ)</span><input type="checkbox" class="switch" id="expPrices" ${db ? 'checked' : 'disabled'}></label>
+          <p class="hint">Всё хранится только на этом устройстве.</p>
+          ${hasPreImport() ? `<div class="note info">${icon('undo')}<span>Есть копия данных до последнего импорта (${esc(preImportDate())}). <button class="link-btn" data-action="restorePreImport">Вернуть</button></span></div>` : ''}
           <div class="row gap wrap">
             <button class="btn light" data-action="exportData">${icon('download')} Экспорт в файл</button>
             <label class="btn light file-btn">${icon('upload')} Импорт из файла<input type="file" accept=".json,application/json" data-change="importData" hidden></label>
-            <button class="btn danger ghost" data-action="resetData">${icon('trash')} Сбросить всё</button>
           </div>
+          <label class="switch-row small"><span class="lbl">Включить в файл базу цен</span><input type="checkbox" class="switch" id="expPrices" ${db ? 'checked' : 'disabled'}></label>
+          <details class="more-info"><summary>Как перенести на другое устройство ${icon('chevron', 'chev')}</summary>
+            <ol class="small"><li>Здесь — «Экспорт в файл».</li><li>Отправьте файл на телефон (AirDrop, почта).</li>
+              <li>На телефоне откройте приложение с экрана «Домой» → Настройки → «Импорт из файла».</li></ol>
+            <p class="hint">Данные привязаны к адресу ${esc(location.origin)} и браузеру: у приложения на экране «Домой» своё хранилище, отдельное от Safari.</p></details>
+          <button class="btn danger ghost mt-s" data-action="resetData">${icon('trash')} Сбросить всё</button>
         </div></div>
 
-        <h2 class="sec-h">О приложении</h2>
-        <div class="card section"><div class="sec-body small">
-          <p>Версия ${app.version}. Рецептов: ${app.data.recipes.length} (${app.data.recipeFiles.length} ${plural(app.data.recipeFiles.length, 'файл', 'файла', 'файлов')} в data/recipes).</p>
-          <p>Меню составляется на устройстве, без ИИ, платных сервисов и подписок.</p>
-          <p>${db ? esc(db.attribution) + '. ' : ''}Цены отражают данные источника на дату выгрузки и могут отличаться от цен в магазине.</p>
-          ${photoCredits(app)}
-          ${logoCredits(app)}
-          <p>Пищевая ценность — ориентировочный расчёт по справочным данным ингредиентов.</p>
-        </div></div>
+        <details class="card section" data-keep="about" ${app.ui.open?.has('about') ? 'open' : ''}>
+          <summary><span class="sec-ic">${icon('info')}</span><span class="sec-t">О приложении</span><span class="sec-v">${app.version}</span>${icon('chevron', 'chev')}</summary>
+          <div class="sec-body small">
+            <p>Рецептов: ${app.data.recipes.length}. Меню составляется на устройстве, без ИИ, платных сервисов и подписок.</p>
+            <p>${db ? esc(db.attribution) + '. ' : ''}Цены — по данным источника на дату выгрузки и могут отличаться от цен в магазине.</p>
+            ${photoCredits(app)}
+            ${logoCredits(app)}
+            <p>Пищевая ценность — ориентировочный расчёт по справочным данным, не медицинская рекомендация.</p>
+          </div></details>
       </div>
     </div>
   </div>`;
+}
+
+/** Цены: режим обновления, дата цен и дата загрузки, импорт. Подробности и источник автообновления — по раскрытию. */
+function pricesCard(app, db) {
+  const meta = db ? app.index().meta : null;
+  const auto = app.autoPrices();
+  const u = app.state.priceUpdate;
+  const coverage = db ? coverageInfo(app) : null;
+  const f = meta?.latestDate ? freshness(meta.latestDate, app.today) : null;
+  return `<div class="card section"><div class="sec-body">
+    <div class="price-status">
+      <div class="ps-row"><span>Обновление цен</span><b>${auto ? 'автоматическое' : 'ручное'}</b></div>
+      <div class="ps-row"><span>Цены на дату</span><b>${meta?.latestDate ? `${fullDate(meta.latestDate)}${f && f.level !== 'fresh' ? ` · ${f.days} дн. назад` : ''}` : 'база не загружена'}</b></div>
+      ${u.importedAt ? `<div class="ps-row"><span>Загружено на устройство</span><b>${ago(u.importedAt)}</b></div>` : ''}
+      ${auto ? `<div class="ps-row"><span>Последняя проверка</span><b>${ago(u.lastCheckAt)}</b></div>` : ''}
+    </div>
+    ${auto && u.lastCheckStatus === 'error' && u.lastCheckMessage ? `<div class="note warn small">${icon('warn')}<span>${esc(u.lastCheckMessage)}. Используется прежняя база.</span></div>` : ''}
+    <div class="row gap wrap">
+      <label class="btn ${auto ? 'light' : 'primary'} file-btn">${icon('upload')} Импорт базы цен<input type="file" accept=".json,application/json" data-change="importPrices" hidden></label>
+      ${auto ? `<button class="btn light" data-action="checkPrices">${icon('refresh')} Проверить</button>` : ''}
+      ${app.priceUpdateAvailable ? `<button class="btn primary" data-action="applyPriceUpdate">${icon('download')} Загрузить базу от ${fullDate(app.priceUpdateAvailable.generatedAt)}</button>` : ''}
+      <a class="btn ghost" href="#/missing">Недостающие цены</a>
+    </div>
+    <details class="more-info" data-keep="prices-more" ${app.ui.open?.has('prices-more') ? 'open' : ''}><summary>Подробнее ${icon('chevron', 'chev')}</summary>
+      ${db ? `<p class="small">${esc(db.attribution || 'Шопоклик')}: ${db.offers.length} цен, сети: ${app.index().chains().map(esc).join(', ')}.</p>
+        <p class="small">Продуктов с ценой: ${coverage.withPrice} из ${coverage.total}.</p>` : ''}
+      <div class="row gap wrap">
+        ${app.hasPrevPrices() ? '<button class="btn small ghost" data-action="revertPrevPrices">Вернуть предыдущую базу</button>' : ''}
+        ${app.activeIsImported() && app.data.basePrices ? '<button class="btn small ghost" data-action="revertPrices">Вернуть встроенную базу</button>' : ''}
+      </div>
+      ${channelForm(app)}
+    </details>
+  </div></div>`;
 }
 
 function photoCredits(app) {
@@ -104,27 +122,10 @@ function ago(iso) {
   return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 }
 
-/** Статус обновления цен: последняя успешная загрузка, последняя проверка, состояние сервера обновлений. */
-function priceStatus(app) {
-  const u = app.state.priceUpdate;
-  const ch = app.state.priceChannel;
-  const r = u.remote;
-  const st = { available: 'есть новая база', none: 'база актуальна', error: 'ошибка' }[u.lastCheckStatus] || '';
-  const srcName = ch.kind === 'github' && ch.repo ? `закрытый репозиторий ${esc(ch.repo)}` : 'файлы рядом с приложением';
-  return `<div class="price-status">
-    <div class="ps-row"><span>Источник обновлений</span><b>${srcName}</b></div>
-    <div class="ps-row"><span>Последняя загрузка на устройство</span><b>${ago(u.lastSuccessAt)}</b></div>
-    <div class="ps-row"><span>Последняя проверка</span><b>${ago(u.lastCheckAt)}${st ? ` — ${st}` : ''}</b></div>
-    ${u.lastCheckStatus === 'error' && u.lastCheckMessage ? `<div class="note warn small">${icon('warn')}<span>${esc(u.lastCheckMessage)}. Используется прежняя рабочая база.</span></div>` : ''}
-    ${r?.lastAttempt ? `<div class="ps-row"><span>Сервер обновлений</span><b>${r.lastAttempt.ok ? `обновлено ${ago(r.lastAttempt.at)}` : `попытка ${ago(r.lastAttempt.at)} не удалась`}</b></div>
-      ${!r.lastAttempt.ok && r.lastAttempt.reason ? `<p class="tiny muted">${esc(r.lastAttempt.reason)}. На сервере оставлена предыдущая база${r.lastSuccessAt ? ` от ${ago(r.lastSuccessAt)}` : ''}.</p>` : ''}` : ''}
-  </div>`;
-}
-
 function channelForm(app) {
   const ch = app.state.priceChannel;
   const hasToken = !!app.store.getToken();
-  return `<details class="sub-details" data-keep="channel" ${app.ui.open?.has('channel') ? 'open' : ''}><summary>Откуда загружать обновления ${icon('chevron', 'chev')}</summary>
+  return `<details class="sub-details" data-keep="channel" ${app.ui.open?.has('channel') ? 'open' : ''}><summary>Источник автообновления ${icon('chevron', 'chev')}</summary>
     <form id="chForm" class="form" onsubmit="return false">
       <label class="radio-row"><input type="radio" name="kind" value="builtin" ${ch.kind !== 'github' ? 'checked' : ''}> Файлы рядом с приложением (локальная версия на Mac или опубликованная версия, если публикация цен разрешена)</label>
       <label class="radio-row"><input type="radio" name="kind" value="github" ${ch.kind === 'github' ? 'checked' : ''}> Закрытый репозиторий GitHub с базой цен (обновляется GitHub Actions)</label>

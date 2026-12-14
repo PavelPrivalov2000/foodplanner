@@ -47,7 +47,9 @@ function clampKcal(v, lo, hi) {
 }
 
 export function personKcal(s) {
-  const adults = (s.adultKcal || []).slice(0, s.adults);
+  // «Одинаково для всех взрослых»: общий ориентир применяется ко всем, индивидуальные значения сохраняются.
+  const same = s.adultSame > 0 ? clampKcal(s.adultSame, 1200, 4500) : null;
+  const adults = same ? Array(Math.max(0, s.adults | 0)).fill(same) : (s.adultKcal || []).slice(0, s.adults);
   const children = (s.childAges || []).slice(0, s.children).map((age, i) => s.childKcal?.[i] || childKcalByAge(age));
   while (adults.length < s.adults) adults.push(2000);
   while (children.length < s.children) children.push(1600);
@@ -114,7 +116,7 @@ export function planNutrition(plan, byId, meals) {
   if (avg.fib < 22 * share) warnings.push({ key: 'fiber', text: `Мало клетчатки: ≈ ${avg.fib} г в день при ориентире от ${Math.round(25 * share)} г. Больше овощей, круп и бобовых.` });
   if (avg.vegG + avg.fruitG < 330 * share) warnings.push({ key: 'veg', text: `Мало овощей и фруктов: ≈ ${avg.vegG + avg.fruitG} г в день при ориентире около ${Math.round(400 * share)} г.` });
   const fatShare = avg.kcal ? avg.f * 9 / avg.kcal : 0;
-  if (fatShare > 0.4) warnings.push({ key: 'fat', text: `Много жиров: ≈ ${Math.round(fatShare * 100)} % энергии (ориентир — до 35 %).` });
+  if (fatShare > 0.37) warnings.push({ key: 'fat', text: `Много жиров: ≈ ${Math.round(fatShare * 100)} % энергии (ориентир — до 35 %).` });
   const perWeek = processedDays / days.length * 7;
   if (perWeek > 2.5) warnings.push({ key: 'processed', text: `Колбасные изделия и сосиски встречаются часто: в ${processedDays} из ${days.length} дн.` });
   return { avg, target, processedDays, warnings, fatShare };
